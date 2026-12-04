@@ -631,22 +631,32 @@ export function Bandeja({ focusId, embedded = false }: { focusId?: string | null
 }
 
 export function Responder({ focusId }: { focusId?: string | null }) {
+  const leads = useVis((s) => s.leads);
+  const reviews = useVis((s) => s.reviews);
   const [tab, setTab] = useState<"contactos" | "resenas">(focusId ? "contactos" : "contactos");
+  const waiting = leads.filter(isStale).length;
+  const pending = reviews.filter((review) => !review.replied).length;
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="font-display text-4xl">Qué hay que contestar</h2>
         <p className="mt-2 max-w-2xl text-navy/70">
-          Un contacto pide hora, precio o sitio: es privado. Una reseña es pública: la lee quien todavía no te conoce. El comentario escrito bajo una publicación se contesta en Contenido, dentro de esa ficha.
+          Dos cosas distintas. Un contacto es privado: pide hora, precio o sitio. Una reseña es pública: la lee quien todavía no te conoce. Lo escrito bajo una publicación se contesta en su ficha, en Contenido.
         </p>
       </div>
-      <div className="flex gap-2">
-        <button type="button" onClick={() => setTab("contactos")} className={`min-h-11 rounded-full px-4 text-sm ${tab === "contactos" ? "bg-navy text-paper" : "bg-paper-2"}`}>
-          Contactos
+      <div className="grid gap-3 sm:grid-cols-2">
+        <button type="button" onClick={() => setTab("contactos")} className={`rounded-3xl p-4 text-left ${tab === "contactos" ? "bg-navy text-paper" : "bg-paper-2"}`}>
+          <p className="font-medium">Contactos</p>
+          <p className={`mt-1 text-sm ${tab === "contactos" ? "text-paper/75" : "text-navy/60"}`}>WhatsApp, llamada, Instagram o reserva.</p>
+          <p className="mt-3 font-display text-3xl tabular-nums">{waiting}</p>
+          <p className={`text-sm ${tab === "contactos" ? "text-paper/75" : "text-navy/60"}`}>sin atender más de un día</p>
         </button>
-        <button type="button" onClick={() => setTab("resenas")} className={`min-h-11 rounded-full px-4 text-sm ${tab === "resenas" ? "bg-navy text-paper" : "bg-paper-2"}`}>
-          Reseñas
+        <button type="button" onClick={() => setTab("resenas")} className={`rounded-3xl p-4 text-left ${tab === "resenas" ? "bg-navy text-paper" : "bg-paper-2"}`}>
+          <p className="font-medium">Reseñas</p>
+          <p className={`mt-1 text-sm ${tab === "resenas" ? "text-paper/75" : "text-navy/60"}`}>Opiniones públicas en Google.</p>
+          <p className="mt-3 font-display text-3xl tabular-nums">{pending}</p>
+          <p className={`text-sm ${tab === "resenas" ? "text-paper/75" : "text-navy/60"}`}>sin respuesta</p>
         </button>
       </div>
       {tab === "contactos" ? <Bandeja focusId={focusId} embedded /> : <Reputacion embedded />}

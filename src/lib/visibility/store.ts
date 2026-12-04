@@ -127,7 +127,7 @@ type Actions = {
   addEvent: (input: { date: string; title: string; kind: CalendarEvent["kind"]; note: string }) => void;
   updateEvent: (id: string, patch: Partial<Pick<CalendarEvent, "date" | "title" | "kind" | "note">>) => void;
   removeEvent: (id: string) => void;
-  addVariant: (postId: string, channel: string, date: string) => void;
+  addVariant: (postId: string, channel: string, date: string) => string | null;
   setCommentReply: (id: string, text: string) => void;
   markComment: (id: string) => void;
   setReviewLink: (link: string) => void;
@@ -312,14 +312,10 @@ export const useVis = create<Data & Actions>((set, get) => ({
   addVariant: (postId, channel, date) => {
     const profile = get().profile;
     const source = get().posts.find((post) => post.id === postId);
-    if (!profile || !source || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-    const taken = new Set(
-      (get().events ?? [])
-        .filter((event) => event.date === date && event.postId)
-        .map((event) => get().posts.find((post) => post.id === event.postId)?.channel),
-    );
-    if (taken.has(channel) && source.channel === channel) return;
-    if ([...taken].includes(channel)) return;
+    if (!profile || !source || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const sameDay = (get().events ?? []).filter((event) => event.date === date && event.postId);
+    const existing = sameDay.find((event) => get().posts.find((post) => post.id === event.postId)?.channel === channel);
+    if (existing?.postId) return existing.postId;
     const adapted = adaptCopy(source, channel as Parameters<typeof adaptCopy>[1], profile);
     const id = `post-${Date.now()}`;
     const post: PostIdea = {
@@ -344,6 +340,7 @@ export const useVis = create<Data & Actions>((set, get) => ({
     const next = { ...snapshot(get()), posts: [...get().posts, post], events: [...(get().events ?? []), event] };
     set(next);
     save(next);
+    return id;
   },
   setCommentReply: (id, text) => {
     const next = {

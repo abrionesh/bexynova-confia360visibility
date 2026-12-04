@@ -1,9 +1,9 @@
 import { i as __toESM } from "../_runtime.mjs";
-import { E as leadReply, M as sameBusiness, P as seedCalendar, S as dossierKey, _ as buildPosts, f as adaptCopy, g as buildLeads, h as buildComments, v as buildReviews, x as diagnose, y as buildTasks } from "./model-0x2P62br.mjs";
+import { E as leadReply, F as seedCalendar, N as sameBusiness, S as dossierKey, _ as buildPosts, f as adaptCopy, g as buildLeads, h as buildComments, v as buildReviews, x as diagnose, y as buildTasks } from "./model-Dxa10mEX.mjs";
 import { J as require_jsx_runtime, Y as require_react } from "../_libs/@tanstack/react-router+[...].mjs";
 import { l as Copy, p as Check } from "../_libs/lucide-react.mjs";
 import { t as create } from "../_libs/zustand.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/store-B8IpEYCh.js
+//#region node_modules/.nitro/vite/services/ssr/assets/store-D6rkNrvd.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function Mark({ className = "h-9 w-9" }) {
@@ -382,10 +382,9 @@ var useVis = create((set, get) => ({
 	addVariant: (postId, channel, date) => {
 		const profile = get().profile;
 		const source = get().posts.find((post) => post.id === postId);
-		if (!profile || !source || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-		const taken = new Set((get().events ?? []).filter((event) => event.date === date && event.postId).map((event) => get().posts.find((post) => post.id === event.postId)?.channel));
-		if (taken.has(channel) && source.channel === channel) return;
-		if ([...taken].includes(channel)) return;
+		if (!profile || !source || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+		const existing = (get().events ?? []).filter((event) => event.date === date && event.postId).find((event) => get().posts.find((post) => post.id === event.postId)?.channel === channel);
+		if (existing?.postId) return existing.postId;
 		const adapted = adaptCopy(source, channel, profile);
 		const id = `post-${Date.now()}`;
 		const post = {
@@ -414,6 +413,7 @@ var useVis = create((set, get) => ({
 		};
 		set(next);
 		save(next);
+		return id;
 	},
 	setCommentReply: (id, text) => {
 		const next = {

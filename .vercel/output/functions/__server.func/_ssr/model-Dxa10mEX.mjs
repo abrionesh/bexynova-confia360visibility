@@ -1,4 +1,4 @@
-//#region node_modules/.nitro/vite/services/ssr/assets/model-0x2P62br.js
+//#region node_modules/.nitro/vite/services/ssr/assets/model-Dxa10mEX.js
 function commentReply(comment, business) {
 	const person = comment.author.split(" ")[0];
 	if (comment.kind === "resena") return `Gracias, ${person}. Nos alegra leerlo. En ${business.name} seguimos en ${business.city}, y si vuelves aquí estamos.`;
@@ -22,6 +22,37 @@ var NETWORK_COLOR = {
 	WhatsApp: "#128C7E",
 	YouTube: "#CC0000"
 };
+function publishHref(network, text) {
+	const encoded = encodeURIComponent(text);
+	if (network === "WhatsApp") return {
+		href: `https://wa.me/?text=${encoded}`,
+		label: "Abrir WhatsApp para publicar"
+	};
+	if (network === "Facebook") return {
+		href: "https://www.facebook.com/",
+		label: "Abrir Facebook para publicar"
+	};
+	if (network === "Instagram") return {
+		href: "https://www.instagram.com/",
+		label: "Abrir Instagram para publicar"
+	};
+	if (network === "Google") return {
+		href: "https://business.google.com/",
+		label: "Abrir Google para publicar"
+	};
+	if (network === "TikTok") return {
+		href: "https://www.tiktok.com/upload",
+		label: "Abrir TikTok para publicar"
+	};
+	if (network === "LinkedIn") return {
+		href: "https://www.linkedin.com/",
+		label: "Abrir LinkedIn para publicar"
+	};
+	return {
+		href: "https://studio.youtube.com/",
+		label: "Abrir YouTube para publicar"
+	};
+}
 function networkId(channel) {
 	const value = channel.trim().toLowerCase();
 	if (value.includes("insta")) return "Instagram";
@@ -1168,4 +1199,4 @@ function narrativeKey(profile, total) {
 	].join("|");
 }
 //#endregion
-export { replyDraft as A, effectiveProfile as C, leadStats as D, leadReply as E, sizeLine as F, sourceLabel as I, zoneBenchmark as L, sameBusiness as M, sectorLabel as N, narrativeKey as O, seedCalendar as P, dossierKey as S, isStale as T, buildPosts as _, LEAD_STATUS as a, channelTarget as b, NEXT_MODULES as c, SIZES as d, adaptCopy as f, buildLeads as g, buildComments as h, LEAD_CHANNELS as i, reviewRequest as j, networkId as k, PLANS as l, areaById as m, BLANK as n, NETWORKS as o, applySignals as p, EXAMPLE as r, NETWORK_COLOR as s, AREAS as t, SECTORS as u, buildReviews as v, hoursSince as w, diagnose as x, buildTasks as y };
+export { publishHref as A, effectiveProfile as C, leadStats as D, leadReply as E, seedCalendar as F, sizeLine as I, sourceLabel as L, reviewRequest as M, sameBusiness as N, narrativeKey as O, sectorLabel as P, zoneBenchmark as R, dossierKey as S, isStale as T, buildPosts as _, LEAD_STATUS as a, channelTarget as b, NEXT_MODULES as c, SIZES as d, adaptCopy as f, buildLeads as g, buildComments as h, LEAD_CHANNELS as i, replyDraft as j, networkId as k, PLANS as l, areaById as m, BLANK as n, NETWORKS as o, applySignals as p, EXAMPLE as r, NETWORK_COLOR as s, AREAS as t, SECTORS as u, buildReviews as v, hoursSince as w, diagnose as x, buildTasks as y };

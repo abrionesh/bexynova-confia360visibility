@@ -1,14 +1,14 @@
 import { i as __toESM } from "../_runtime.mjs";
-import { A as replyDraft, C as effectiveProfile, D as leadStats, E as leadReply, F as sizeLine, I as sourceLabel, L as zoneBenchmark, N as sectorLabel, O as narrativeKey, S as dossierKey, T as isStale, a as LEAD_STATUS, b as channelTarget, c as NEXT_MODULES, i as LEAD_CHANNELS, j as reviewRequest, k as networkId, l as PLANS, m as areaById, o as NETWORKS, s as NETWORK_COLOR, t as AREAS, w as hoursSince, x as diagnose } from "./model-0x2P62br.mjs";
+import { A as publishHref, C as effectiveProfile, D as leadStats, E as leadReply, I as sizeLine, L as sourceLabel, M as reviewRequest, O as narrativeKey, P as sectorLabel, R as zoneBenchmark, S as dossierKey, T as isStale, a as LEAD_STATUS, b as channelTarget, c as NEXT_MODULES, i as LEAD_CHANNELS, j as replyDraft, k as networkId, l as PLANS, m as areaById, o as NETWORKS, s as NETWORK_COLOR, t as AREAS, w as hoursSince, x as diagnose } from "./model-Dxa10mEX.mjs";
 import { J as require_jsx_runtime, Y as require_react, b as useNavigate, y as Link } from "../_libs/@tanstack/react-router+[...].mjs";
 import { a as Menu, c as FileText, d as ChevronRight, f as ChevronLeft, h as CalendarDays, i as Plus, m as ChartColumn, n as Trash2, o as ListChecks, p as Check, r as Tags, s as Inbox, u as Compass } from "../_libs/lucide-react.mjs";
-import { a as useVis, i as openWhatsApp, n as ScoreRing, o as useVisibilityReady, t as CopyButton } from "./store-B8IpEYCh.mjs";
+import { a as useVis, i as openWhatsApp, n as ScoreRing, o as useVisibilityReady, t as CopyButton } from "./store-D6rkNrvd.mjs";
 import { t as createServerFn } from "./ssr.mjs";
-import { t as createSsrRpc } from "./lookup.functions-BB3LCdvi.mjs";
-import { t as ResearchButton } from "./research-C6WJ6-DT.mjs";
+import { t as createSsrRpc } from "./lookup.functions-BqPIjBW_.mjs";
+import { t as ResearchButton } from "./research-NhM2t9vY.mjs";
 import { t as Presence } from "./presence-BoVyIdGG.mjs";
 import { a as ResponsiveContainer, i as Bar, n as YAxis, o as Tooltip, r as XAxis, t as BarChart } from "../_libs/recharts+[...].mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/espacio-Be0E4UKy.js
+//#region node_modules/.nitro/vite/services/ssr/assets/espacio-CiWizbC9.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var DB = "confia360-visibility-media";
@@ -485,7 +485,7 @@ function cells(year, month) {
 	while (days.length % 7) days.push(null);
 	return days;
 }
-function Sheet({ post }) {
+function Sheet({ post, onOpen }) {
 	const profile = useVis((s) => s.profile);
 	const comments = useVis((s) => s.comments) ?? [];
 	const events = useVis((s) => s.events) ?? [];
@@ -497,12 +497,20 @@ function Sheet({ post }) {
 	const date = events.find((event) => event.postId === post.id)?.date ?? "";
 	const mine = comments.filter((comment) => comment.postId === post.id);
 	const others = NETWORKS.filter((item) => item !== network);
+	const text = `${post.title}\n\n${post.copy}`;
+	async function openNetwork(target, body) {
+		try {
+			await navigator.clipboard.writeText(body);
+		} catch {}
+		window.open(publishHref(target, body).href, "_blank", "noopener,noreferrer");
+	}
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		id: "ficha-publicacion",
 		className: "space-y-4 rounded-3xl border border-paper-2 p-3 sm:p-5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "text-xs font-medium tracking-widest text-navy/45 uppercase",
-				children: "Ficha completa · nada se publica solo"
+				children: "Ficha completa"
 			}),
 			network ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PostPreview, {
 				post,
@@ -510,6 +518,17 @@ function Sheet({ post }) {
 				city: profile.city
 			}) : null,
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PostCard, { post }),
+			network ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				onClick: () => void openNetwork(network, text),
+				className: "min-h-11 rounded-full px-4 text-sm font-medium text-paper",
+				style: { background: NETWORK_COLOR[network] },
+				children: publishHref(network, text).label
+			}) : null,
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-sm text-navy/55",
+				children: "El texto se copia. Hay que pegarlo en la red: desde aquí no se publica solo."
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "text-sm text-navy/70",
@@ -519,7 +538,11 @@ function Sheet({ post }) {
 					className: "mt-2 flex flex-wrap gap-2",
 					children: others.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
-						onClick: () => date && addVariant(post.id, item, date),
+						onClick: () => {
+							if (!date) return;
+							const id = addVariant(post.id, item, date);
+							if (id) onOpen(id);
+						},
 						className: "min-h-11 rounded-full bg-paper px-3 text-sm font-medium",
 						style: { boxShadow: `inset 0 0 0 2px ${NETWORK_COLOR[item]}` },
 						children: item
@@ -527,10 +550,12 @@ function Sheet({ post }) {
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 					className: "mt-3 flex flex-wrap gap-2",
-					children: posts.filter((item) => item.id !== post.id && item.title === post.title).map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-						className: "rounded-full bg-paper-2 px-3 py-2 text-sm",
-						children: ["También en ", item.channel]
-					}, item.id))
+					children: posts.filter((item) => item.id !== post.id && item.title === post.title).map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => onOpen(item.id),
+						className: "min-h-11 rounded-full bg-paper-2 px-3 text-sm",
+						children: ["Ver la de ", item.channel]
+					}) }, item.id))
 				})
 			] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
@@ -565,11 +590,19 @@ function Sheet({ post }) {
 								className: "mt-2 w-full rounded-2xl bg-paper px-3 py-2"
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => markComment(comment.id),
-							className: `mt-2 min-h-11 rounded-full px-4 text-sm font-medium ${comment.replied ? "bg-forest text-paper" : "bg-paper"}`,
-							children: comment.replied ? "Marcada como respondida" : "Marcar respondida"
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-2 flex flex-wrap gap-2",
+							children: [network ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void openNetwork(network, comment.reply),
+								className: "min-h-11 rounded-full bg-navy px-4 text-sm font-medium text-paper",
+								children: ["Responder en ", network]
+							}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => markComment(comment.id),
+								className: `min-h-11 rounded-full px-4 text-sm font-medium ${comment.replied ? "bg-forest text-paper" : "bg-paper"}`,
+								children: comment.replied ? "Marcada como respondida" : "Marcar respondida"
+							})]
 						})
 					]
 				}, comment.id))
@@ -589,6 +622,7 @@ function Publicaciones() {
 	});
 	const [day, setDay] = (0, import_react.useState)(iso(today.getFullYear(), today.getMonth(), today.getDate()));
 	const [openId, setOpenId] = (0, import_react.useState)(null);
+	const sheetRef = (0, import_react.useRef)(null);
 	const todayIso = iso(today.getFullYear(), today.getMonth(), today.getDate());
 	const dated = (0, import_react.useMemo)(() => posts.map((post) => ({
 		post,
@@ -602,6 +636,13 @@ function Publicaciones() {
 		const found = dated.filter((item) => item.date === date);
 		setOpenId(found[0]?.post.id ?? null);
 	}
+	(0, import_react.useEffect)(() => {
+		if (!openId) return;
+		sheetRef.current?.scrollIntoView({
+			behavior: "smooth",
+			block: "start"
+		});
+	}, [openId]);
 	const grid = cells(cursor.year, cursor.month);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-6",
@@ -621,10 +662,6 @@ function Publicaciones() {
 					className: `min-h-11 rounded-full px-4 text-sm capitalize ${view === item ? "bg-navy text-paper" : "bg-paper-2"}`,
 					children: item === "calendario" ? "Calendario" : "Lista"
 				}, item))
-			}),
-			open ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sheet, { post: open.post }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-sm text-navy/60",
-				children: "Elige un día o una publicación para abrir la ficha."
 			}),
 			view === "calendario" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				className: "rounded-3xl p-3 shadow-card sm:p-5",
@@ -741,6 +778,16 @@ function Publicaciones() {
 						})]
 					})]
 				}) }, item.post.id))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				ref: sheetRef,
+				children: open ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sheet, {
+					post: open.post,
+					onOpen: setOpenId
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-sm text-navy/60",
+					children: "Elige un día o una fila. La ficha se abre debajo, con el texto, la imagen y la respuesta si alguien ha escrito."
+				})
 			})
 		]
 	});
@@ -1568,7 +1615,11 @@ function Bandeja({ focusId, embedded = false }) {
 	});
 }
 function Responder({ focusId }) {
+	const leads = useVis((s) => s.leads);
+	const reviews = useVis((s) => s.reviews);
 	const [tab, setTab] = (0, import_react.useState)(focusId ? "contactos" : "contactos");
+	const waiting = leads.filter(isStale).length;
+	const pending = reviews.filter((review) => !review.replied).length;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-6",
 		children: [
@@ -1577,20 +1628,54 @@ function Responder({ focusId }) {
 				children: "Qué hay que contestar"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "mt-2 max-w-2xl text-navy/70",
-				children: "Un contacto pide hora, precio o sitio: es privado. Una reseña es pública: la lee quien todavía no te conoce. El comentario escrito bajo una publicación se contesta en Contenido, dentro de esa ficha."
+				children: "Dos cosas distintas. Un contacto es privado: pide hora, precio o sitio. Una reseña es pública: la lee quien todavía no te conoce. Lo escrito bajo una publicación se contesta en su ficha, en Contenido."
 			})] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "grid gap-3 sm:grid-cols-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setTab("contactos"),
-					className: `min-h-11 rounded-full px-4 text-sm ${tab === "contactos" ? "bg-navy text-paper" : "bg-paper-2"}`,
-					children: "Contactos"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: `rounded-3xl p-4 text-left ${tab === "contactos" ? "bg-navy text-paper" : "bg-paper-2"}`,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "font-medium",
+							children: "Contactos"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: `mt-1 text-sm ${tab === "contactos" ? "text-paper/75" : "text-navy/60"}`,
+							children: "WhatsApp, llamada, Instagram o reserva."
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-3 font-display text-3xl tabular-nums",
+							children: waiting
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: `text-sm ${tab === "contactos" ? "text-paper/75" : "text-navy/60"}`,
+							children: "sin atender más de un día"
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setTab("resenas"),
-					className: `min-h-11 rounded-full px-4 text-sm ${tab === "resenas" ? "bg-navy text-paper" : "bg-paper-2"}`,
-					children: "Reseñas"
+					className: `rounded-3xl p-4 text-left ${tab === "resenas" ? "bg-navy text-paper" : "bg-paper-2"}`,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "font-medium",
+							children: "Reseñas"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: `mt-1 text-sm ${tab === "resenas" ? "text-paper/75" : "text-navy/60"}`,
+							children: "Opiniones públicas en Google."
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-3 font-display text-3xl tabular-nums",
+							children: pending
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: `text-sm ${tab === "resenas" ? "text-paper/75" : "text-navy/60"}`,
+							children: "sin respuesta"
+						})
+					]
 				})]
 			}),
 			tab === "contactos" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bandeja, {

@@ -2,7 +2,7 @@ import { i as __toESM } from "../_runtime.mjs";
 import { J as require_jsx_runtime, Y as require_react, _ as createFileRoute, d as Scripts, f as HeadContent, g as lazyRouteComponent, h as Outlet, m as createRouter, v as createRootRoute, x as useRouter } from "../_libs/@tanstack/react-router+[...].mjs";
 import { t as TriangleAlert } from "../_libs/lucide-react.mjs";
 import { a as union, i as string, n as number, r as object, t as literal } from "../_libs/zod.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-DR-yNhNv.js
+//#region node_modules/.nitro/vite/services/ssr/assets/router-BjgF5TVv.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var __defProp = Object.defineProperty;
@@ -340,7 +340,7 @@ function PreviewHostBridge() {
 	}, [router]);
 	return null;
 }
-var styles_default = "/assets/styles-G-DokjjG.css";
+var styles_default = "/assets/styles-DGfbv4se.css";
 var APP_NAME = "Confía360 Visibility";
 var Route$4 = createRootRoute({
 	head: () => ({
@@ -403,16 +403,16 @@ var Route$4 = createRootRoute({
 		] })]
 	})
 });
-var $$splitComponentImporter$3 = () => import("./routes-D5P3QeMC.mjs");
+var $$splitComponentImporter$3 = () => import("./routes-BkpknYv9.mjs");
 var Route$3 = createFileRoute("/")({ component: lazyRouteComponent($$splitComponentImporter$3, "component") });
-var $$splitComponentImporter$2 = () => import("./admin-CI2eRq6f.mjs");
+var $$splitComponentImporter$2 = () => import("./admin-D4dE5rFT.mjs");
 var Route$2 = createFileRoute("/admin")({ component: lazyRouteComponent($$splitComponentImporter$2, "component") });
-var $$splitComponentImporter$1 = () => import("./diagnostico-QwLrqftz.mjs");
+var $$splitComponentImporter$1 = () => import("./diagnostico-DwP1ug1l.mjs");
 var Route$1 = createFileRoute("/diagnostico")({
 	validateSearch: (search) => search.caso === "getafe" ? { caso: "getafe" } : {},
 	component: lazyRouteComponent($$splitComponentImporter$1, "component")
 });
-var $$splitComponentImporter = () => import("./espacio-Be0E4UKy.mjs");
+var $$splitComponentImporter = () => import("./espacio-CiWizbC9.mjs");
 var Route = createFileRoute("/espacio")({ component: lazyRouteComponent($$splitComponentImporter, "component") });
 var rootRouteChildren = {
 	IndexRoute: Route$3.update({

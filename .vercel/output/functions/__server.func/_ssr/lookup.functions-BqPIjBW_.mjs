@@ -1,8 +1,8 @@
 import { i as __toESM } from "../_runtime.mjs";
-import { u as SECTORS } from "./model-0x2P62br.mjs";
+import { u as SECTORS } from "./model-Dxa10mEX.mjs";
 import { Y as require_react } from "../_libs/@tanstack/react-router+[...].mjs";
 import { n as TSS_SERVER_FUNCTION, r as getServerFnById, t as createServerFn } from "./ssr.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/lookup.functions-BB3LCdvi.js
+//#region node_modules/.nitro/vite/services/ssr/assets/lookup.functions-BqPIjBW_.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var KEY = "confia360-visibility-catalog-v2";
 var DEFAULT_DIRECTORIES = [

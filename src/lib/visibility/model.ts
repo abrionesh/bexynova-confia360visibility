@@ -153,6 +153,17 @@ export const NETWORK_COLOR: Record<NetworkId, string> = {
   YouTube: "#CC0000",
 };
 
+export function publishHref(network: NetworkId, text: string) {
+  const encoded = encodeURIComponent(text);
+  if (network === "WhatsApp") return { href: `https://wa.me/?text=${encoded}`, label: "Abrir WhatsApp para publicar" };
+  if (network === "Facebook") return { href: "https://www.facebook.com/", label: "Abrir Facebook para publicar" };
+  if (network === "Instagram") return { href: "https://www.instagram.com/", label: "Abrir Instagram para publicar" };
+  if (network === "Google") return { href: "https://business.google.com/", label: "Abrir Google para publicar" };
+  if (network === "TikTok") return { href: "https://www.tiktok.com/upload", label: "Abrir TikTok para publicar" };
+  if (network === "LinkedIn") return { href: "https://www.linkedin.com/", label: "Abrir LinkedIn para publicar" };
+  return { href: "https://studio.youtube.com/", label: "Abrir YouTube para publicar" };
+}
+
 export function networkId(channel: string): NetworkId | null {
   const value = channel.trim().toLowerCase();
   if (value.includes("insta")) return "Instagram";
