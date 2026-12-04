@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Wordmark } from "@/components/visibility/bits";
+import { Presence } from "@/components/visibility/presence";
+import { hostsFor, useCatalog } from "@/lib/visibility/catalog";
 import {
   BLANK,
   EXAMPLE,
@@ -32,6 +34,7 @@ function DiagnosticoPage() {
   const applyProfile = useVis((s) => s.applyProfile);
   const setDossier = useVis((s) => s.setDossier);
   const dossier = useVis((s) => s.dossier);
+  const { entries } = useCatalog();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
@@ -53,6 +56,10 @@ function DiagnosticoPage() {
   }, [step, draft, applyProfile, navigate]);
 
   if (!draft) return <main className="min-h-screen bg-paper" />;
+
+  const evidence =
+    dossier && dossier.key === dossierKey(draft.name, draft.city) ? (dossier.evidence ?? []) : [];
+  const cite = (field: string) => evidence.find((item) => item.field === field);
 
   function patch(partial: Partial<Profile>) {
     setDraft((prev) => (prev ? { ...prev, ...partial } : prev));
@@ -82,7 +89,13 @@ function DiagnosticoPage() {
     setSearching(true);
     setError("");
     try {
-      const res = await lookupBusiness({ data: { name: current.name.trim(), city: current.city.trim() } });
+      const res = await lookupBusiness({
+        data: {
+          name: current.name.trim(),
+          city: current.city.trim(),
+          sites: hostsFor(entries, current.sector),
+        },
+      });
       if (!res.ok) {
         setError(res.error);
         return;
@@ -218,16 +231,22 @@ function DiagnosticoPage() {
                   <ul className="mt-3 space-y-2">
                     {dossier.sources.map((source) => (
                       <li key={source.url}>
-                        <a href={source.url} target="_blank" rel="noreferrer" className="text-sm text-forest underline decoration-forest/30 underline-offset-4">
+                        <a href={source.url} target="_blank" rel="noreferrer" className="break-words text-sm text-forest underline decoration-forest/30 underline-offset-4">
                           {sourceLabel(source)}
                         </a>
                         {source.note ? <p className="text-sm text-navy/60">{source.note}</p> : null}
                       </li>
                     ))}
                   </ul>
-                ) : null}
+                ) : (
+                  <p className="mt-3 text-sm text-navy/60">No ha quedado ninguna página para citar.</p>
+                )}
+                <button type="button" className="mt-3 text-sm text-navy/70 underline decoration-navy/20 underline-offset-4" onClick={() => void runSearch(draft)}>
+                  Volver a buscar
+                </button>
               </article>
             ) : null}
+            {dossier && dossier.key === dossierKey(draft.name, draft.city) ? <Presence dossier={dossier} /> : null}
             <Slider
               label="Valoración"
               display={draft.rating.toFixed(1)}
@@ -235,6 +254,7 @@ function DiagnosticoPage() {
               max={5}
               step={0.1}
               value={draft.rating}
+              source={cite("rating")}
               onChange={(rating) => patch({ rating })}
             />
             <Slider
@@ -244,6 +264,7 @@ function DiagnosticoPage() {
               max={5000}
               step={1}
               value={draft.reviews}
+              source={cite("reviews")}
               onChange={(reviews) => patch({ reviews })}
             />
             <Slider
@@ -253,6 +274,7 @@ function DiagnosticoPage() {
               max={100}
               step={5}
               value={draft.replyRate}
+              source={cite("replyRate")}
               onChange={(replyRate) => patch({ replyRate })}
               hint="De cada 100 reseñas, a cuántas habéis contestado."
             />
@@ -263,11 +285,12 @@ function DiagnosticoPage() {
               max={30}
               step={1}
               value={draft.photos}
+              source={cite("photos")}
               onChange={(photos) => patch({ photos })}
             />
             <div className="grid gap-2">
-              <Toggle on={draft.hoursComplete} label="El horario está completo, sábado incluido" onClick={() => patch({ hoursComplete: !draft.hoursComplete })} />
-              <Toggle on={draft.servicesListed} label="Los servicios tienen nombre claro" onClick={() => patch({ servicesListed: !draft.servicesListed })} />
+              <Toggle on={draft.hoursComplete} label="El horario está completo, sábado incluido" source={cite("hoursComplete")} onClick={() => patch({ hoursComplete: !draft.hoursComplete })} />
+              <Toggle on={draft.servicesListed} label="Los servicios tienen nombre claro" source={cite("servicesListed")} onClick={() => patch({ servicesListed: !draft.servicesListed })} />
             </div>
           </section>
         ) : null}
@@ -279,11 +302,11 @@ function DiagnosticoPage() {
               <p className="mt-3 text-navy/70">Lo que ve alguien con el móvil en la calle, no lo que hay en un escritorio.</p>
             </div>
             <div className="grid gap-2">
-              <Toggle on={draft.hasWebsite} label="Hay página web" onClick={() => patch({ hasWebsite: !draft.hasWebsite })} />
-              <Toggle on={draft.https} label="La web abre con candado (https)" onClick={() => patch({ https: !draft.https })} />
-              <Toggle on={draft.hasWhatsapp} label="WhatsApp visible sin hacer scroll" onClick={() => patch({ hasWhatsapp: !draft.hasWhatsapp })} />
-              <Toggle on={draft.hasBooking} label="Se puede reservar o pedir hora con claridad" onClick={() => patch({ hasBooking: !draft.hasBooking })} />
-              <Toggle on={draft.socialActive} label="Hay al menos una red en uso" onClick={() => patch({ socialActive: !draft.socialActive })} />
+              <Toggle on={draft.hasWebsite} label="Hay página web" source={cite("website")} onClick={() => patch({ hasWebsite: !draft.hasWebsite })} />
+              <Toggle on={draft.https} label="La web abre con candado (https)" source={cite("https")} onClick={() => patch({ https: !draft.https })} />
+              <Toggle on={draft.hasWhatsapp} label="WhatsApp visible sin hacer scroll" source={cite("hasWhatsapp")} onClick={() => patch({ hasWhatsapp: !draft.hasWhatsapp })} />
+              <Toggle on={draft.hasBooking} label="Se puede reservar o pedir hora con claridad" source={cite("hasBooking")} onClick={() => patch({ hasBooking: !draft.hasBooking })} />
+              <Toggle on={draft.socialActive} label="Hay al menos una red en uso" source={cite("socialActive")} onClick={() => patch({ socialActive: !draft.socialActive })} />
             </div>
             {draft.hasWebsite ? (
               <Slider
@@ -305,6 +328,7 @@ function DiagnosticoPage() {
                 max={60}
                 step={1}
                 value={draft.daysSincePost}
+                source={cite("daysSincePost")}
                 onChange={(daysSincePost) => patch({ daysSincePost })}
               />
             ) : null}
@@ -326,6 +350,7 @@ function DiagnosticoPage() {
               max={5}
               step={1}
               value={draft.competitorsStrong}
+              source={cite("competitorsStrong")}
               onChange={(competitorsStrong) => patch({ competitorsStrong })}
               hint="Cero si no los has mirado todavía. El plan incluye hacerlo con calma."
             />
@@ -351,7 +376,7 @@ function DiagnosticoPage() {
           </section>
         ) : null}
 
-        {searching ? <p className="mt-4 text-sm text-navy/70">Buscando la ficha, la web y las reseñas. Suele tardar menos de medio minuto.</p> : null}
+        {searching ? <p className="mt-4 text-sm text-navy/70">Buscando la ficha, las reseñas de Google y las redes. Puede tardar un minuto.</p> : null}
         {error ? (
           <div className="mt-4">
             <p className="text-sm text-clay">{error}</p>
@@ -417,6 +442,7 @@ function Slider({
   max,
   step,
   value,
+  source,
   onChange,
 }: {
   label: string;
@@ -426,6 +452,7 @@ function Slider({
   max: number;
   step: number;
   value: number;
+  source?: { url: string; label: string };
   onChange: (value: number) => void;
 }) {
   return (
@@ -444,20 +471,42 @@ function Slider({
         onChange={(e) => onChange(Number(e.target.value))}
       />
       {hint ? <span className="mt-1 block text-sm text-navy/60">{hint}</span> : null}
+      {source ? (
+        <a href={source.url} target="_blank" rel="noreferrer" className="mt-1 block break-words text-sm text-forest underline decoration-forest/30 underline-offset-4">
+          Fuente: {source.label}
+        </a>
+      ) : null}
     </label>
   );
 }
 
-function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+function Toggle({
+  on,
+  label,
+  source,
+  onClick,
+}: {
+  on: boolean;
+  label: string;
+  source?: { url: string; label: string };
+  onClick: () => void;
+}) {
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 text-left ${on ? "bg-forest text-paper" : "bg-paper-2 text-navy"}`}
-    >
-      <span>{label}</span>
-      <span className="text-sm font-medium">{on ? "Sí" : "No"}</span>
-    </button>
+    <div>
+      <button
+        type="button"
+        aria-pressed={on}
+        onClick={onClick}
+        className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl px-4 text-left ${on ? "bg-forest text-paper" : "bg-paper-2 text-navy"}`}
+      >
+        <span>{label}</span>
+        <span className="text-sm font-medium">{on ? "Sí" : "No"}</span>
+      </button>
+      {source ? (
+        <a href={source.url} target="_blank" rel="noreferrer" className="mt-1 block break-words px-1 text-sm text-forest underline decoration-forest/30 underline-offset-4">
+          Fuente: {source.label}
+        </a>
+      ) : null}
+    </div>
   );
 }

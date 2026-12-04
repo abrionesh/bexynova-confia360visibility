@@ -20,7 +20,11 @@ function Home() {
       <header className="bg-navy text-paper">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5">
           <Wordmark light />
-          {ready && profile ? (
+          <div className="flex items-center gap-4">
+            <Link to="/admin" className="min-h-11 text-sm text-paper/80">
+              Admin
+            </Link>
+            {ready && profile ? (
             <Link to="/espacio" className="min-h-11 rounded-full bg-lime px-4 py-2 text-sm font-medium text-navy">
               Tu panel
             </Link>
@@ -29,6 +33,7 @@ function Home() {
               Diagnóstico
             </Link>
           )}
+          </div>
         </div>
 
         <div className="mx-auto grid max-w-5xl items-end gap-10 px-5 pb-14 pt-6 md:grid-cols-[1.15fr_0.85fr] md:pb-20">
@@ -96,8 +101,8 @@ function Home() {
         <section className="mx-auto max-w-5xl px-5 py-14">
           <h2 className="font-display text-3xl md:text-4xl">Qué busca, y qué no inventa</h2>
           <p className="mt-3 max-w-2xl text-navy/70">
-            A partir del nombre del local recorre lo público: ficha, reseñas, web y redes. Si un dato no aparece, no lo
-            rellena. Tú lo confirmas antes de que cuente.
+            A partir del nombre del local recorre lo público: ficha, reseñas, web, redes y los directorios del admin.
+            Si un dato no aparece, no lo rellena. Cada fuente lleva su enlace. Tú confirmas antes de que cuente.
           </p>
           <ul className="mt-8 divide-y divide-paper-2 border-y border-paper-2">
             {AREAS.map((area) => (

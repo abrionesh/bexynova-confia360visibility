@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
 import { Route as EspacioRouteImport } from './routes/espacio'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiagnosticoRoute = DiagnosticoRouteImport.update({
@@ -31,30 +37,34 @@ const EspacioRoute = EspacioRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/espacio': typeof EspacioRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/espacio': typeof EspacioRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/espacio': typeof EspacioRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/diagnostico' | '/espacio'
+  fullPaths: '/' | '/admin' | '/diagnostico' | '/espacio'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/diagnostico' | '/espacio'
-  id: '__root__' | '/' | '/diagnostico' | '/espacio'
+  to: '/' | '/admin' | '/diagnostico' | '/espacio'
+  id: '__root__' | '/' | '/admin' | '/diagnostico' | '/espacio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   DiagnosticoRoute: typeof DiagnosticoRoute
   EspacioRoute: typeof EspacioRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/diagnostico': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   DiagnosticoRoute: DiagnosticoRoute,
   EspacioRoute: EspacioRoute,
 }

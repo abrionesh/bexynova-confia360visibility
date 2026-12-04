@@ -5,13 +5,16 @@ import {
   buildPosts,
   buildReviews,
   buildTasks,
+  diagnose,
   dossierKey,
+  leadReply,
   sameBusiness,
   type Lead,
   type LeadChannel,
   type LeadStatus,
   type PlanTask,
   type PostIdea,
+  type PostMedia,
   type Profile,
   type ReviewItem,
   type WebDossier,
@@ -22,6 +25,14 @@ const KEY = "confia360-visibility-v1";
 export type Checkin = { id: string; at: string; note: string };
 
 export type Narrative = { key: string; text: string };
+
+export type DiagnosisRecord = {
+  id: string;
+  savedAt: string;
+  profile: Profile;
+  dossier: WebDossier | null;
+  score: number;
+};
 
 export type Data = {
   profile: Profile | null;
@@ -35,6 +46,7 @@ export type Data = {
   reviewLink: string;
   narrative: Narrative | null;
   dossier: WebDossier | null;
+  records: DiagnosisRecord[];
 };
 
 const empty: Data = {
@@ -49,6 +61,7 @@ const empty: Data = {
   reviewLink: "",
   narrative: null,
   dossier: null,
+  records: [],
 };
 
 function snapshot(state: Data): Data {
@@ -64,6 +77,7 @@ function snapshot(state: Data): Data {
     reviewLink: state.reviewLink,
     narrative: state.narrative,
     dossier: state.dossier ?? null,
+    records: Array.isArray(state.records) ? state.records : [],
   };
 }
 
@@ -72,33 +86,58 @@ function save(state: Data) {
   localStorage.setItem(KEY, JSON.stringify(snapshot(state)));
 }
 
+function remember(records: DiagnosisRecord[], profile: Profile, dossier: WebDossier | null): DiagnosisRecord[] {
+  const key = dossierKey(profile.name, profile.city);
+  const prev = records.find((record) => dossierKey(record.profile.name, record.profile.city) === key);
+  const next: DiagnosisRecord = {
+    id: prev?.id ?? `dx-${Date.now()}`,
+    savedAt: new Date().toISOString(),
+    profile,
+    dossier,
+    score: diagnose(profile).total,
+  };
+  return [next, ...records.filter((record) => record.id !== next.id)].slice(0, 40);
+}
+
 type Actions = {
   hydrate: (data: Data) => void;
   applyProfile: (profile: Profile) => void;
   toggleTask: (id: string) => void;
   setLeadStatus: (id: string, status: LeadStatus) => void;
-  addLead: (input: { name: string; channel: LeadChannel; note: string }) => void;
+  addLead: (input: { name: string; channel: LeadChannel; note: string; contact: string }) => void;
   removeLead: (id: string) => void;
+  setLeadReply: (id: string, text: string) => void;
+  setLeadContact: (id: string, contact: string) => void;
   setReply: (id: string, text: string) => void;
   markReplied: (id: string) => void;
   togglePost: (id: string) => void;
+  addPostMedia: (postId: string, item: PostMedia) => void;
+  removePostMedia: (postId: string, mediaId: string) => void;
   setReviewLink: (link: string) => void;
   addCheckin: (note: string) => void;
   addReviewLogged: () => void;
   toggleInterest: (id: string) => void;
   setNarrative: (narrative: Narrative) => void;
   setDossier: (dossier: WebDossier | null) => void;
+  removeRecord: (id: string) => void;
   reset: () => void;
 };
 
 export const useVis = create<Data & Actions>((set, get) => ({
   ...empty,
-  hydrate: (data) => set({ ...empty, ...data }),
+  hydrate: (data) =>
+    set({
+      ...empty,
+      ...data,
+      records: Array.isArray(data.records) ? data.records : [],
+      dossier: data.dossier ?? null,
+    }),
   applyProfile: (profile) => {
     const prev = get();
     const same = prev.profile ? sameBusiness(prev.profile, profile) : false;
     const fresh = buildTasks(profile);
     const done = new Set((same ? prev.tasks : []).filter((t) => t.done).map((t) => t.id));
+    const kept = prev.dossier && prev.dossier.key === dossierKey(profile.name, profile.city) ? prev.dossier : null;
     const next: Data = {
       profile,
       tasks: fresh.map((task) => ({ ...task, done: done.has(task.id) })),
@@ -110,7 +149,8 @@ export const useVis = create<Data & Actions>((set, get) => ({
       interests: same ? prev.interests : [],
       reviewLink: same ? prev.reviewLink : "",
       narrative: same ? prev.narrative : null,
-      dossier: prev.dossier && prev.dossier.key === dossierKey(profile.name, profile.city) ? prev.dossier : null,
+      dossier: kept,
+      records: remember(prev.records ?? [], profile, kept),
     };
     set(next);
     save(next);
@@ -129,21 +169,42 @@ export const useVis = create<Data & Actions>((set, get) => ({
     save(next);
   },
   addLead: (input) => {
+    const profile = get().profile;
+    const name = input.name.trim();
+    if (!name || !profile) return;
+    const note = input.note.trim();
     const lead: Lead = {
       id: `lead-${Date.now()}`,
-      name: input.name.trim(),
+      name,
       channel: input.channel,
-      note: input.note.trim(),
+      note,
+      contact: input.contact.trim(),
+      reply: leadReply(profile, { name, note, channel: input.channel }),
       status: "nuevo",
       createdAt: new Date().toISOString(),
     };
-    if (!lead.name) return;
     const next = { ...snapshot(get()), leads: [lead, ...get().leads] };
     set(next);
     save(next);
   },
   removeLead: (id) => {
     const next = { ...snapshot(get()), leads: get().leads.filter((l) => l.id !== id) };
+    set(next);
+    save(next);
+  },
+  setLeadReply: (id, text) => {
+    const next = {
+      ...snapshot(get()),
+      leads: get().leads.map((l) => (l.id === id ? { ...l, reply: text } : l)),
+    };
+    set(next);
+    save(next);
+  },
+  setLeadContact: (id, contact) => {
+    const next = {
+      ...snapshot(get()),
+      leads: get().leads.map((l) => (l.id === id ? { ...l, contact } : l)),
+    };
     set(next);
     save(next);
   },
@@ -167,6 +228,26 @@ export const useVis = create<Data & Actions>((set, get) => ({
     const next = {
       ...snapshot(get()),
       posts: get().posts.map((p) => (p.id === id ? { ...p, approved: !p.approved } : p)),
+    };
+    set(next);
+    save(next);
+  },
+  addPostMedia: (postId, item) => {
+    const next = {
+      ...snapshot(get()),
+      posts: get().posts.map((post) =>
+        post.id === postId ? { ...post, media: [...(post.media ?? []), item].slice(0, 6) } : post,
+      ),
+    };
+    set(next);
+    save(next);
+  },
+  removePostMedia: (postId, mediaId) => {
+    const next = {
+      ...snapshot(get()),
+      posts: get().posts.map((post) =>
+        post.id === postId ? { ...post, media: (post.media ?? []).filter((item) => item.id !== mediaId) } : post,
+      ),
     };
     set(next);
     save(next);
@@ -210,9 +291,15 @@ export const useVis = create<Data & Actions>((set, get) => ({
     set(next);
     save(next);
   },
+  removeRecord: (id) => {
+    const next = { ...snapshot(get()), records: (get().records ?? []).filter((record) => record.id !== id) };
+    set(next);
+    save(next);
+  },
   reset: () => {
-    set(empty);
-    save(empty);
+    const next = { ...empty, records: get().records ?? [] };
+    set(next);
+    save(next);
   },
 }));
 

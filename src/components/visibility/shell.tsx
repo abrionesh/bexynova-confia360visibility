@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CalendarDays, ChartColumn, Compass, FileText, Inbox, ListChecks, Menu, Star, Tags } from "lucide-react";
 import { ScoreRing } from "@/components/visibility/bits";
+import { ResearchButton } from "@/components/visibility/research";
 import {
   Bandeja,
   Contenido,
@@ -34,6 +35,7 @@ const MORE: { id: SectionId; label: string; icon: typeof Compass }[] = [
 export function Shell() {
   const [section, setSection] = useState<SectionId>("hoy");
   const [more, setMore] = useState(false);
+  const [focusLead, setFocusLead] = useState<string | null>(null);
   const profile = useVis((s) => s.profile)!;
   const extra = useVis((s) => s.extraReviews);
   const navigate = useNavigate();
@@ -41,6 +43,12 @@ export function Shell() {
 
   function go(id: SectionId) {
     setSection(id);
+    setMore(false);
+  }
+
+  function openLead(id: string) {
+    setFocusLead(id);
+    setSection("bandeja");
     setMore(false);
   }
 
@@ -88,10 +96,13 @@ export function Shell() {
 
         <main className="px-4 py-6 pb-28 md:px-8 md:pb-16">
           <div className="mx-auto max-w-3xl">
-            {section === "hoy" ? <Hoy /> : null}
+            <div className="mb-6">
+              <ResearchButton profile={profile} />
+            </div>
+            {section === "hoy" ? <Hoy onOpenLead={openLead} /> : null}
             {section === "plan" ? <Plan /> : null}
             {section === "reputacion" ? <Reputacion /> : null}
-            {section === "bandeja" ? <Bandeja /> : null}
+            {section === "bandeja" ? <Bandeja focusId={focusLead} /> : null}
             {section === "contenido" ? <Contenido /> : null}
             {section === "resultados" ? <Resultados /> : null}
             {section === "informe" ? <Informe onGo={go} /> : null}

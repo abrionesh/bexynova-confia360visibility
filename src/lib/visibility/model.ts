@@ -77,6 +77,8 @@ export type Lead = {
   name: string;
   channel: LeadChannel;
   note: string;
+  contact: string;
+  reply: string;
   status: LeadStatus;
   createdAt: string;
 };
@@ -91,6 +93,8 @@ export type ReviewItem = {
   daysAgo: number;
 };
 
+export type PostMedia = { id: string; kind: "image" | "video"; name: string };
+
 export type PostIdea = {
   id: string;
   when: string;
@@ -100,15 +104,29 @@ export type PostIdea = {
   copy: string;
   photoHint: string;
   approved: boolean;
+  media: PostMedia[];
 };
 
 export type WebSource = { title: string; url: string; note: string };
+
+export type WebEvidence = { field: string; label: string; url: string };
+
+export type GoogleReview = { author: string; stars: number | null; text: string; url: string };
+
+export type SocialHit = { network: string; url: string; note: string };
+
+export type AiHit = { name: string; status: "visto" | "no-consta" | "no-probado"; detail: string; url: string | null };
 
 export type WebDossier = {
   key: string;
   found: boolean;
   summary: string;
   sources: WebSource[];
+  evidence: WebEvidence[];
+  reviewsUrl: string | null;
+  googleReviews: GoogleReview[];
+  socials: SocialHit[];
+  ai: AiHit[];
   searchedAt: string;
 };
 
@@ -440,7 +458,7 @@ function scoreRep(p: Profile) {
 }
 
 function scoreWeb(p: Profile) {
-  if (!p.hasWebsite) return 34;
+  if (!p.hasWebsite) return 35;
   const speed =
     p.mobileSeconds <= 2.2 ? 100 : p.mobileSeconds <= 3 ? 84 : p.mobileSeconds <= 4 ? 68 : p.mobileSeconds <= 5.5 ? 46 : p.mobileSeconds <= 8 ? 28 : 14;
   const secure = p.https ? 100 : 28;
@@ -520,8 +538,8 @@ function findingWeb(p: Profile, score: number): Finding {
     return {
       area: "web",
       score,
-      headline: "No hay web, y no siempre hace falta una grande.",
-      detail: `Para un negocio en ${p.city} suele bastar una página corta: qué hacéis, dónde estáis, un precio orientativo y un botón de WhatsApp. Sin eso, la ficha carga con todo el peso.`,
+      headline: "No hay web.",
+      detail: `No siempre hace falta una grande. En ${p.city} suele bastar una página corta: qué hacéis, dónde estáis, un precio orientativo y un botón de WhatsApp. Si la hay, tiene que pedir el contacto en la primera pantalla. Sin página, la ficha carga con todo el peso.`,
     };
   }
   const slow = p.mobileSeconds > 4;
@@ -852,6 +870,10 @@ function replyFor(stars: number, author: string, p: Profile) {
   return `Gracias${name}. Nos alegra que te sintieras bien en ${p.name}. Si vuelves por ${p.city}, aquí seguimos.`;
 }
 
+export function replyDraft(stars: number | null, author: string, p: Profile) {
+  return replyFor(stars ?? 5, author, p);
+}
+
 export function buildReviews(p: Profile): ReviewItem[] {
   const v = VOICE[p.sector];
   const items: Omit<ReviewItem, "id" | "suggestedReply">[] = [
@@ -883,7 +905,7 @@ export function buildReviews(p: Profile): ReviewItem[] {
 
 export function buildLeads(p: Profile): Lead[] {
   const notes = VOICE[p.sector].leadNotes;
-  const rows: Omit<Lead, "id" | "createdAt">[] = [
+  const rows: Omit<Lead, "id" | "createdAt" | "contact" | "reply">[] = [
     { name: "Lucía M.", channel: "whatsapp", note: notes[0] ?? "Pregunta por disponibilidad", status: "nuevo" },
     { name: "Andrés R.", channel: "llamada", note: notes[2] ?? "Llamada perdida", status: "nuevo" },
     { name: "Marta G.", channel: "instagram", note: notes[1] ?? "Pide precio orientativo", status: "presupuesto" },
@@ -893,6 +915,8 @@ export function buildLeads(p: Profile): Lead[] {
   return rows.map((row, index) => ({
     ...row,
     id: `lead-${index + 1}`,
+    contact: "",
+    reply: leadReply({ name: p.name, city: p.city }, { name: row.name, note: row.note, channel: row.channel }),
     createdAt: ago(hours[index] ?? 8),
   }));
 }
@@ -900,7 +924,7 @@ export function buildLeads(p: Profile): Lead[] {
 export function buildPosts(p: Profile): PostIdea[] {
   const v = VOICE[p.sector];
   const city = p.city.trim() || "la zona";
-  const rows: Omit<PostIdea, "id" | "approved">[] = [
+  const rows: Omit<PostIdea, "id" | "approved" | "media">[] = [
     {
       when: "Semana 1 · lunes",
       channel: "Google",
@@ -966,7 +990,7 @@ export function buildPosts(p: Profile): PostIdea[] {
       photoHint: "Ninguna foto nueva si no hay. Mejor no publicar que inventar.",
     },
   ];
-  return rows.map((row, index) => ({ ...row, id: `post-${index + 1}`, approved: false }));
+  return rows.map((row, index) => ({ ...row, id: `post-${index + 1}`, approved: false, media: [] }));
 }
 
 export function zoneBenchmark(p: Profile) {
@@ -978,6 +1002,46 @@ export function zoneBenchmark(p: Profile) {
 export function reviewRequest(p: Profile, link: string) {
   const url = link.trim() || "(pega aquí el enlace de tu ficha de Google)";
   return `Hola, soy de ${p.name}. Si el servicio te ha ido bien, una reseña de un minuto en Google ayuda a que nos encuentren en ${p.city}. No hace falta que sea larga, y por supuesto no hay nada a cambio. El enlace: ${url}. Gracias por la confianza.`;
+}
+
+export function leadReply(
+  business: { name: string; city: string },
+  lead: { name: string; note: string; channel: LeadChannel },
+) {
+  const person = lead.name.trim().split(/\s+/)[0];
+  const hello = person ? `Hola ${person}.` : "Hola.";
+  const about = lead.note.trim() ? ` He visto lo que nos has dicho: ${lead.note.trim()}.` : "";
+  if (lead.channel === "llamada") {
+    return `${hello} Te llamamos de ${business.name}, en ${business.city}.${about} Si ahora no puedes, dinos una hora.`;
+  }
+  return `${hello} Soy de ${business.name}, en ${business.city}.${about} Te respondo por aquí.`;
+}
+
+export function channelTarget(
+  lead: { channel: LeadChannel; contact: string; reply: string },
+  links: { instagram: string | null; website: string | null },
+): { href: string; label: string } | null {
+  const contact = lead.contact.trim();
+  const digits = contact.replace(/\D/g, "");
+  const phone = digits ? (digits.startsWith("34") || digits.length > 9 ? digits : `34${digits}`) : "";
+  if (lead.channel === "whatsapp") {
+    const base = phone ? `https://wa.me/${phone}` : "https://wa.me/";
+    return { href: `${base}?text=${encodeURIComponent(lead.reply)}`, label: "Abrir WhatsApp" };
+  }
+  if (lead.channel === "instagram") {
+    if (/^https?:\/\//i.test(contact)) return { href: contact, label: "Abrir Instagram" };
+    const handle = contact.replace(/^@/, "").replace(/\s/g, "");
+    if (handle) return { href: `https://instagram.com/${encodeURIComponent(handle)}`, label: "Abrir Instagram" };
+    if (links.instagram) return { href: links.instagram, label: "Abrir Instagram" };
+    return { href: "https://www.instagram.com/direct/inbox/", label: "Abrir Instagram" };
+  }
+  if (lead.channel === "llamada") {
+    if (!phone) return null;
+    return { href: `tel:+${phone}`, label: "Llamar" };
+  }
+  const url = /^https?:\/\//i.test(contact) ? contact : links.website;
+  if (!url) return null;
+  return { href: url, label: lead.channel === "reserva" ? "Abrir la reserva" : "Abrir el formulario" };
 }
 
 export function hoursSince(iso: string) {

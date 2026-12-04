@@ -3,6 +3,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { CopyButton, ScoreRing, openWhatsApp } from "@/components/visibility/bits";
+import { ResearchButton } from "@/components/visibility/research";
+import { Presence } from "@/components/visibility/presence";
+import { PostCard } from "@/components/visibility/posts";
 import { refineReport } from "@/lib/visibility/refine.functions";
 import {
   AREAS,
@@ -16,15 +19,20 @@ import {
   effectiveProfile,
   hoursSince,
   isStale,
+  leadReply,
+  channelTarget,
   leadStats,
   narrativeKey,
   reviewRequest,
+  replyDraft,
   sectorLabel,
   sourceLabel,
   sizeLine,
   zoneBenchmark,
   type Horizon,
   type LeadChannel,
+  type Profile,
+  type GoogleReview,
   type TaskLevel,
 } from "@/lib/visibility/model";
 import { useVis } from "@/lib/visibility/store";
@@ -38,7 +46,7 @@ function useReport() {
   }, [profile, extraReviews]);
 }
 
-export function Hoy() {
+export function Hoy({ onOpenLead }: { onOpenLead: (id: string) => void }) {
   const profile = useVis((s) => s.profile)!;
   const tasks = useVis((s) => s.tasks);
   const leads = useVis((s) => s.leads);
@@ -46,6 +54,10 @@ export function Hoy() {
   const addCheckin = useVis((s) => s.addCheckin);
   const report = useReport()!;
   const stats = leadStats(leads);
+  const waiting = leads
+    .filter(isStale)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const oldest = waiting[0];
   const next = tasks.find((task) => !task.done) ?? null;
   const [note, setNote] = useState("");
 
@@ -62,12 +74,21 @@ export function Hoy() {
         </div>
       </div>
 
-      {stats.stale > 0 ? (
-        <p className="rounded-2xl bg-clay-soft px-4 py-3 text-sm text-clay">
-          {stats.stale === 1
-            ? "Hay un contacto nuevo con más de 24 horas sin pasar a atendido."
-            : `Hay ${stats.stale} contactos nuevos con más de 24 horas sin pasar a atendidos.`}
-        </p>
+      {oldest ? (
+        <div className="rounded-2xl bg-clay-soft px-4 py-3 text-sm text-clay">
+          <p>
+            {stats.stale === 1
+              ? "Hay un contacto nuevo con más de 24 horas sin pasar a atendido."
+              : `Hay ${stats.stale} contactos nuevos con más de 24 horas sin pasar a atendidos.`}
+          </p>
+          <button
+            type="button"
+            onClick={() => onOpenLead(oldest.id)}
+            className="mt-2 inline-flex min-h-11 items-center font-medium underline decoration-clay/40 underline-offset-4"
+          >
+            Abrir a {oldest.name}
+          </button>
+        </div>
       ) : null}
 
       <section>
@@ -216,6 +237,94 @@ export function Plan() {
   );
 }
 
+function instagramOf(dossier: { socials?: { network: string; url: string }[] } | null) {
+  return dossier?.socials?.find((item) => /instagram/i.test(item.network) || item.url.includes("instagram.com"))?.url ?? null;
+}
+
+function ListingAssist({
+  profile,
+  reviewsUrl,
+  instagram,
+  reviews,
+}: {
+  profile: Profile;
+  reviewsUrl: string;
+  instagram: string | null;
+  reviews: GoogleReview[];
+}) {
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const google = reviewsUrl.trim() || "https://business.google.com/";
+  const draft = [
+    `${profile.name}, en ${profile.city}.`,
+    profile.servicesListed
+      ? "Los servicios están nombrados como los pediría un cliente."
+      : "Falta nombrar los servicios como los pediría un cliente.",
+    profile.hoursComplete ? "El horario está cerrado, sábado incluido." : "Falta cerrar el horario, sábado incluido.",
+    profile.photos < 10 ? `Hay ${profile.photos} fotos. Conviene llegar a 10, reales y recientes.` : "Las fotos cubren el mínimo.",
+    profile.hasWhatsapp ? "El contacto directo es WhatsApp." : "Conviene dejar el WhatsApp visible en la ficha.",
+  ].join(" ");
+
+  return (
+    <section className="rounded-3xl shadow-card p-5">
+      <h3 className="font-display text-2xl">Google Business e Instagram</h3>
+      <p className="mt-2 text-sm text-navy/70">
+        Semiautomático: preparamos el texto y abrimos la ficha o el perfil. No se publica solo. El automático pediría conectar la cuenta de Google y la de Instagram, y no están conectadas.
+      </p>
+      <p className="mt-4 text-sm">{draft}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <CopyButton text={draft} label="Copiar texto de la ficha" />
+        <a href="https://business.google.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-navy px-4 text-sm font-medium text-paper">
+          Crear o mejorar la ficha
+        </a>
+        {reviewsUrl ? (
+          <a href={google} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-paper-2 px-4 text-sm font-medium">
+            Ver la ficha pública
+          </a>
+        ) : null}
+        {instagram ? (
+          <a href={instagram} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-paper-2 px-4 text-sm font-medium">
+            Abrir Instagram
+          </a>
+        ) : (
+          <p className="self-center text-sm text-navy/55">No hay un perfil de Instagram enlazado.</p>
+        )}
+      </div>
+      {reviews.length > 0 ? (
+        <ul className="mt-6 space-y-4">
+          {reviews.map((review) => {
+            const key = `${review.author}-${review.text.slice(0, 24)}`;
+            const reply = edits[key] ?? replyDraft(review.stars, review.author, profile);
+            return (
+              <li key={key} className="rounded-2xl bg-paper-2 p-4">
+                <p className="text-sm font-medium">
+                  {review.author}
+                  {review.stars ? <span className="text-navy/50"> · {review.stars} de 5</span> : null}
+                </p>
+                <p className="mt-2 text-sm text-navy/75">{review.text}</p>
+                <label className="mt-3 block text-sm">
+                  Respuesta, para pegar en Google
+                  <textarea
+                    value={reply}
+                    onChange={(e) => setEdits((current) => ({ ...current, [key]: e.target.value }))}
+                    rows={3}
+                    className="mt-2 w-full rounded-2xl bg-paper px-3 py-2"
+                  />
+                </label>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <CopyButton text={reply} />
+                  <a href={review.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-paper px-4 text-sm font-medium">
+                    Abrir la reseña
+                  </a>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
 export function Reputacion() {
   const profile = useVis((s) => s.profile)!;
   const reviews = useVis((s) => s.reviews);
@@ -225,9 +334,12 @@ export function Reputacion() {
   const markReplied = useVis((s) => s.markReplied);
   const addReviewLogged = useVis((s) => s.addReviewLogged);
   const extraReviews = useVis((s) => s.extraReviews);
+  const dossier = useVis((s) => s.dossier);
   const report = useReport()!;
   const message = reviewRequest(profile, reviewLink);
   const pending = reviews.filter((r) => !r.replied);
+  const matched = dossier && dossier.key === dossierKey(profile.name, profile.city) ? dossier : null;
+  const instagram = instagramOf(matched);
 
   return (
     <div className="space-y-6">
@@ -264,6 +376,15 @@ export function Reputacion() {
           <p className="mt-2 text-sm text-navy/60">Has registrado {extraReviews} desde que abriste el panel. La puntuación ya las cuenta.</p>
         ) : null}
       </section>
+
+      {matched ? <Presence dossier={matched} /> : null}
+
+      <ListingAssist
+        profile={profile}
+        reviewsUrl={reviewLink.trim() || matched?.reviewsUrl || ""}
+        instagram={instagram}
+        reviews={matched?.googleReviews ?? []}
+      />
 
       <section className="rounded-3xl bg-navy p-5 text-paper">
         <h3 className="font-display text-2xl">Mensaje para pedirla</h3>
@@ -316,6 +437,24 @@ export function Reputacion() {
               </label>
               <div className="mt-3 flex flex-wrap gap-2">
                 <CopyButton text={review.suggestedReply} />
+                <a
+                  href={reviewLink.trim() || matched?.reviewsUrl || "https://business.google.com/"}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center rounded-full bg-paper-2 px-4 text-sm font-medium"
+                >
+                  Abrir Google
+                </a>
+                {instagram ? (
+                  <a
+                    href={instagram}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-11 items-center rounded-full bg-paper-2 px-4 text-sm font-medium"
+                  >
+                    Abrir Instagram
+                  </a>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => markReplied(review.id)}
@@ -332,23 +471,38 @@ export function Reputacion() {
   );
 }
 
-export function Bandeja() {
+export function Bandeja({ focusId }: { focusId?: string | null }) {
+  const profile = useVis((s) => s.profile)!;
   const leads = useVis((s) => s.leads);
+  const dossier = useVis((s) => s.dossier);
   const setLeadStatus = useVis((s) => s.setLeadStatus);
   const addLead = useVis((s) => s.addLead);
   const removeLead = useVis((s) => s.removeLead);
+  const setLeadReply = useVis((s) => s.setLeadReply);
+  const setLeadContact = useVis((s) => s.setLeadContact);
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
+  const [contact, setContact] = useState("");
   const [channel, setChannel] = useState<LeadChannel>("whatsapp");
   const stats = leadStats(leads);
   const ordered = [...leads].sort((a, b) => Number(isStale(b)) - Number(isStale(a)));
+  const matched = dossier && dossier.key === dossierKey(profile.name, profile.city) ? dossier : null;
+  const links = {
+    instagram: instagramOf(matched),
+    website: matched?.evidence?.find((item) => item.field === "website" || item.field === "https")?.url ?? null,
+  };
+
+  useEffect(() => {
+    if (!focusId) return;
+    document.getElementById(`lead-${focusId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [focusId]);
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="font-display text-4xl">Bandeja</h2>
         <p className="mt-2 max-w-2xl text-navy/70">
-          Los cuatro primeros son de práctica, para ver el circuito. Bórralos y mete los de verdad. Aquí no se conecta Instagram ni el teléfono: tú apuntas lo que entra.
+          Los cuatro primeros son de práctica. La respuesta se puede cambiar y abrir en el canal por el que llegó el contacto.
         </p>
       </div>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -369,9 +523,10 @@ export function Bandeja() {
         className="grid gap-3 rounded-3xl shadow-card p-4 md:grid-cols-[1fr_1fr_auto]"
         onSubmit={(e) => {
           e.preventDefault();
-          addLead({ name, channel, note });
+          addLead({ name, channel, note, contact });
           setName("");
           setNote("");
+          setContact("");
         }}
       >
         <input
@@ -387,6 +542,13 @@ export function Bandeja() {
           placeholder="Qué ha pedido"
           className="min-h-12 rounded-2xl bg-paper-2 px-4"
           aria-label="Nota"
+        />
+        <input
+          value={contact}
+          onChange={(e) => setContact(e.target.value)}
+          placeholder="Teléfono, usuario o enlace"
+          className="min-h-12 rounded-2xl bg-paper-2 px-4 md:col-span-2"
+          aria-label="Teléfono, usuario o enlace"
         />
         <div className="flex flex-wrap gap-2 md:col-span-3">
           {LEAD_CHANNELS.map((item) => (
@@ -404,7 +566,7 @@ export function Bandeja() {
           const stale = isStale(lead);
           const channel = LEAD_CHANNELS.find((c) => c.id === lead.channel)?.label;
           return (
-            <li key={lead.id} className={`rounded-3xl p-4 ${stale ? "bg-clay-soft" : "shadow-card"}`}>
+            <li key={lead.id} id={`lead-${lead.id}`} className={`rounded-3xl p-4 ${stale ? "bg-clay-soft" : "shadow-card"}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-medium">{lead.name}</p>
@@ -417,8 +579,38 @@ export function Bandeja() {
                 </button>
               </div>
               <p className="mt-2 text-sm">{lead.note}</p>
+              <label className="mt-3 block text-sm">
+                Teléfono, usuario o enlace de ese canal
+                <input
+                  value={lead.contact ?? ""}
+                  onChange={(e) => setLeadContact(lead.id, e.target.value)}
+                  placeholder="600000000, @usuario o https://"
+                  className="mt-2 min-h-12 w-full rounded-2xl bg-paper px-3"
+                />
+              </label>
+              <label className="mt-3 block text-sm">
+                Respuesta sugerida
+                <textarea
+                  value={lead.reply ?? leadReply(profile, lead)}
+                  onChange={(e) => setLeadReply(lead.id, e.target.value)}
+                  rows={3}
+                  className="mt-2 w-full rounded-2xl bg-paper px-3 py-2"
+                />
+              </label>
               {stale ? <p className="mt-2 text-sm text-clay">Lleva más de un día como nuevo. Conviene responder antes de pedir más contactos.</p> : null}
               <div className="mt-3 flex flex-wrap gap-2">
+                <CopyButton text={lead.reply ?? leadReply(profile, lead)} label="Copiar respuesta" />
+                {(() => {
+                  const reply = lead.reply ?? leadReply(profile, lead);
+                  const target = channelTarget({ channel: lead.channel, contact: lead.contact ?? "", reply }, links);
+                  return target ? (
+                    <a href={target.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-navy px-4 text-sm font-medium text-paper">
+                      {target.label}
+                    </a>
+                  ) : (
+                    <p className="self-center text-sm text-navy/55">Escribe el teléfono o el enlace para abrir el canal.</p>
+                  );
+                })()}
                 {LEAD_STATUS.map((status) => (
                   <button
                     key={status.id}
@@ -441,36 +633,18 @@ export function Bandeja() {
 export function Contenido() {
   const profile = useVis((s) => s.profile)!;
   const posts = useVis((s) => s.posts);
-  const togglePost = useVis((s) => s.togglePost);
   const approved = posts.filter((p) => p.approved).length;
 
   return (
     <div>
       <h2 className="font-display text-4xl">Contenido del mes</h2>
       <p className="mt-2 max-w-2xl text-navy/70">
-        Borradores para {profile.name} en {profile.city}, en el tono de un {sectorLabel(profile.sector).toLowerCase()}. Nada se publica solo.
+        Borradores para {profile.name} en {profile.city}. Puedes subir una imagen o un vídeo, o generarlos desde el texto o desde una imagen. Nada se publica solo.
         Llevas {approved} de {posts.length} aprobados.
       </p>
       <ul className="mt-6 space-y-4">
         {posts.map((post) => (
-          <li key={post.id} className="rounded-3xl p-5 shadow-card">
-            <p className="text-xs tracking-widest text-navy/45 uppercase">
-              {post.when} · {post.channel} · {post.format}
-            </p>
-            <h3 className="mt-2 font-display text-2xl">{post.title}</h3>
-            <p className="mt-3 text-sm">{post.copy}</p>
-            <p className="mt-3 text-sm text-navy/60">Foto: {post.photoHint}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <CopyButton text={`${post.title}\n\n${post.copy}`} label="Copiar texto" />
-              <button
-                type="button"
-                onClick={() => togglePost(post.id)}
-                className={`min-h-11 rounded-full px-4 text-sm font-medium ${post.approved ? "bg-forest text-paper" : "bg-paper-2"}`}
-              >
-                {post.approved ? "Aprobado para publicar" : "Aprobar"}
-              </button>
-            </div>
-          </li>
+          <PostCard key={post.id} post={post} />
         ))}
       </ul>
     </div>
@@ -661,15 +835,18 @@ function Sources() {
     <section className="rounded-3xl p-5 shadow-card">
       <h3 className="font-display text-2xl">Lo que salió en internet</h3>
       <p className="mt-2 text-sm text-navy/75">{dossier.summary}</p>
+      <div className="mt-4">
+        <Presence dossier={dossier} />
+      </div>
       {dossier.sources.length > 0 ? (
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-4 space-y-3">
           {dossier.sources.map((source) => (
             <li key={source.url}>
               <a
                 href={source.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm text-forest underline decoration-forest/30 underline-offset-4"
+                className="break-words text-sm text-forest underline decoration-forest/30 underline-offset-4"
               >
                 {sourceLabel(source)}
               </a>
@@ -680,6 +857,9 @@ function Sources() {
       ) : (
         <p className="mt-3 text-sm text-navy/60">No ha quedado ninguna página para citar.</p>
       )}
+      <div className="mt-4">
+        <ResearchButton profile={profile} />
+      </div>
     </section>
   );
 }
@@ -778,9 +958,12 @@ export function ResetBlock() {
           </button>
         </div>
       ) : (
-        <button type="button" className="text-sm text-navy/50 underline decoration-navy/20 underline-offset-4" onClick={() => setArmed(true)}>
-          Empezar de cero con otro negocio
-        </button>
+        <div>
+          <button type="button" className="text-sm text-navy/50 underline decoration-navy/20 underline-offset-4" onClick={() => setArmed(true)}>
+            Empezar de cero con otro negocio
+          </button>
+          <p className="mt-2 text-sm text-navy/45">Los diagnósticos guardados y los directorios del admin no se borran.</p>
+        </div>
       )}
     </div>
   );
