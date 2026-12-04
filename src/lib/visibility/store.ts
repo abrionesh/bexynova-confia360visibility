@@ -9,12 +9,17 @@ import {
   dossierKey,
   leadReply,
   sameBusiness,
+  seedCalendar,
+  adaptCopy,
+  buildComments,
   type Lead,
   type LeadChannel,
   type LeadStatus,
   type PlanTask,
   type PostIdea,
   type PostMedia,
+  type CalendarEvent,
+  type PostComment,
   type Profile,
   type ReviewItem,
   type WebDossier,
@@ -40,6 +45,8 @@ export type Data = {
   leads: Lead[];
   reviews: ReviewItem[];
   posts: PostIdea[];
+  events: CalendarEvent[];
+  comments: PostComment[];
   extraReviews: number;
   checkins: Checkin[];
   interests: string[];
@@ -55,6 +62,8 @@ const empty: Data = {
   leads: [],
   reviews: [],
   posts: [],
+  events: [],
+  comments: [],
   extraReviews: 0,
   checkins: [],
   interests: [],
@@ -71,6 +80,8 @@ function snapshot(state: Data): Data {
     leads: state.leads,
     reviews: state.reviews,
     posts: state.posts,
+    events: Array.isArray(state.events) ? state.events : [],
+    comments: Array.isArray(state.comments) ? state.comments : [],
     extraReviews: state.extraReviews,
     checkins: state.checkins,
     interests: state.interests,
@@ -113,6 +124,12 @@ type Actions = {
   togglePost: (id: string) => void;
   addPostMedia: (postId: string, item: PostMedia) => void;
   removePostMedia: (postId: string, mediaId: string) => void;
+  addEvent: (input: { date: string; title: string; kind: CalendarEvent["kind"]; note: string }) => void;
+  updateEvent: (id: string, patch: Partial<Pick<CalendarEvent, "date" | "title" | "kind" | "note">>) => void;
+  removeEvent: (id: string) => void;
+  addVariant: (postId: string, channel: string, date: string) => void;
+  setCommentReply: (id: string, text: string) => void;
+  markComment: (id: string) => void;
   setReviewLink: (link: string) => void;
   addCheckin: (note: string) => void;
   addReviewLogged: () => void;
@@ -125,25 +142,37 @@ type Actions = {
 
 export const useVis = create<Data & Actions>((set, get) => ({
   ...empty,
-  hydrate: (data) =>
-    set({
+  hydrate: (data) => {
+    const seededEvents = !Array.isArray(data.events);
+    const events = seededEvents ? seedCalendar(Array.isArray(data.posts) ? data.posts : []) : data.events;
+    const seededComments = !Array.isArray(data.comments);
+    const comments = seededComments ? buildComments(Array.isArray(data.posts) ? data.posts : [], data.profile ?? { name: "el negocio", city: "" }) : data.comments;
+    const next = {
       ...empty,
       ...data,
       records: Array.isArray(data.records) ? data.records : [],
+      events,
+      comments,
       dossier: data.dossier ?? null,
-    }),
+    };
+    set(next);
+    if ((seededEvents && events.length) || (seededComments && comments.length)) save(next);
+  },
   applyProfile: (profile) => {
     const prev = get();
     const same = prev.profile ? sameBusiness(prev.profile, profile) : false;
     const fresh = buildTasks(profile);
     const done = new Set((same ? prev.tasks : []).filter((t) => t.done).map((t) => t.id));
     const kept = prev.dossier && prev.dossier.key === dossierKey(profile.name, profile.city) ? prev.dossier : null;
+    const posts = same && prev.posts.length ? prev.posts : buildPosts(profile);
     const next: Data = {
       profile,
       tasks: fresh.map((task) => ({ ...task, done: done.has(task.id) })),
       leads: same && prev.leads.length ? prev.leads : buildLeads(profile),
       reviews: same && prev.reviews.length ? prev.reviews : buildReviews(profile),
-      posts: same && prev.posts.length ? prev.posts : buildPosts(profile),
+      posts,
+      events: same && prev.events?.length ? prev.events : seedCalendar(posts),
+      comments: same && prev.comments?.length ? prev.comments : buildComments(posts, profile),
       extraReviews: same ? prev.extraReviews : 0,
       checkins: same ? prev.checkins : [],
       interests: same ? prev.interests : [],
@@ -248,6 +277,86 @@ export const useVis = create<Data & Actions>((set, get) => ({
       posts: get().posts.map((post) =>
         post.id === postId ? { ...post, media: (post.media ?? []).filter((item) => item.id !== mediaId) } : post,
       ),
+    };
+    set(next);
+    save(next);
+  },
+  addEvent: (input) => {
+    const title = input.title.trim();
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return;
+    const event: CalendarEvent = {
+      id: `cal-${Date.now()}`,
+      date: input.date,
+      title,
+      kind: input.kind,
+      note: input.note.trim(),
+      postId: null,
+    };
+    const next = { ...snapshot(get()), events: [...(get().events ?? []), event] };
+    set(next);
+    save(next);
+  },
+  updateEvent: (id, patch) => {
+    const next = {
+      ...snapshot(get()),
+      events: (get().events ?? []).map((event) => (event.id === id ? { ...event, ...patch } : event)),
+    };
+    set(next);
+    save(next);
+  },
+  removeEvent: (id) => {
+    const next = { ...snapshot(get()), events: (get().events ?? []).filter((event) => event.id !== id) };
+    set(next);
+    save(next);
+  },
+  addVariant: (postId, channel, date) => {
+    const profile = get().profile;
+    const source = get().posts.find((post) => post.id === postId);
+    if (!profile || !source || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    const taken = new Set(
+      (get().events ?? [])
+        .filter((event) => event.date === date && event.postId)
+        .map((event) => get().posts.find((post) => post.id === event.postId)?.channel),
+    );
+    if (taken.has(channel) && source.channel === channel) return;
+    if ([...taken].includes(channel)) return;
+    const adapted = adaptCopy(source, channel as Parameters<typeof adaptCopy>[1], profile);
+    const id = `post-${Date.now()}`;
+    const post: PostIdea = {
+      id,
+      when: source.when,
+      channel,
+      format: adapted.format,
+      title: adapted.title,
+      copy: adapted.copy,
+      photoHint: source.photoHint,
+      approved: false,
+      media: source.media ?? [],
+    };
+    const event: CalendarEvent = {
+      id: `cal-${id}`,
+      date,
+      title: adapted.title,
+      kind: "contenido",
+      note: channel,
+      postId: id,
+    };
+    const next = { ...snapshot(get()), posts: [...get().posts, post], events: [...(get().events ?? []), event] };
+    set(next);
+    save(next);
+  },
+  setCommentReply: (id, text) => {
+    const next = {
+      ...snapshot(get()),
+      comments: (get().comments ?? []).map((comment) => (comment.id === id ? { ...comment, reply: text } : comment)),
+    };
+    set(next);
+    save(next);
+  },
+  markComment: (id) => {
+    const next = {
+      ...snapshot(get()),
+      comments: (get().comments ?? []).map((comment) => (comment.id === id ? { ...comment, replied: !comment.replied } : comment)),
     };
     set(next);
     save(next);

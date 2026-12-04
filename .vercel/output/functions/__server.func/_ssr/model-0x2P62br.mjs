@@ -1,112 +1,107 @@
-import { i as __toESM } from "../_runtime.mjs";
-import { S as require_jsx_runtime, Y as require_react } from "../_libs/@tanstack/react-router+[...].mjs";
-import { f as Check, u as Copy } from "../_libs/lucide-react.mjs";
-import { t as create } from "../_libs/zustand.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/store-K1CvXpBd.js
-var import_react = /* @__PURE__ */ __toESM(require_react());
-var import_jsx_runtime = require_jsx_runtime();
-function Mark({ className = "h-9 w-9" }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-		viewBox: "0 0 32 32",
-		className,
-		"aria-hidden": true,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				width: "32",
-				height: "32",
-				rx: "8",
-				fill: "currentColor"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M8 21c2.4-5.2 5.2-7.6 8-7.6s5.6 2.4 8 7.6",
-				fill: "none",
-				stroke: "var(--color-lime)",
-				strokeWidth: "2.2",
-				strokeLinecap: "round"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "16",
-				cy: "13.2",
-				r: "1.7",
-				fill: "var(--color-lime)"
-			})
-		]
-	});
+//#region node_modules/.nitro/vite/services/ssr/assets/model-0x2P62br.js
+function commentReply(comment, business) {
+	const person = comment.author.split(" ")[0];
+	if (comment.kind === "resena") return `Gracias, ${person}. Nos alegra leerlo. En ${business.name} seguimos en ${business.city}, y si vuelves aquí estamos.`;
+	return `Hola ${person}. Gracias por escribir bajo la publicación. Soy de ${business.name}, en ${business.city}. ${comment.text.trim()} Te respondemos por aquí.`;
 }
-function Wordmark({ light = false }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: `inline-flex items-center gap-2 ${light ? "text-paper" : "text-navy"}`,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mark, { className: "h-8 w-8" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "font-display text-xl leading-none",
-				children: "Confía360"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: `text-xs font-medium tracking-widest uppercase ${light ? "text-paper/70" : "text-navy/55"}`,
-				children: "Visibility"
-			})
-		]
-	});
+var NETWORKS = [
+	"Instagram",
+	"Facebook",
+	"Google",
+	"TikTok",
+	"LinkedIn",
+	"WhatsApp",
+	"YouTube"
+];
+var NETWORK_COLOR = {
+	Instagram: "#C13584",
+	Facebook: "#1877F2",
+	Google: "#E37400",
+	TikTok: "#111111",
+	LinkedIn: "#0A66C2",
+	WhatsApp: "#128C7E",
+	YouTube: "#CC0000"
+};
+function networkId(channel) {
+	const value = channel.trim().toLowerCase();
+	if (value.includes("insta")) return "Instagram";
+	if (value.includes("face") || value.includes("meta")) return "Facebook";
+	if (value.includes("tik")) return "TikTok";
+	if (value.includes("link")) return "LinkedIn";
+	if (value.includes("you")) return "YouTube";
+	if (value.includes("whats")) return "WhatsApp";
+	if (value.includes("google")) return "Google";
+	return null;
 }
-function ScoreRing({ score, large = false, dense = false }) {
-	const r = 58;
-	const c = 2 * Math.PI * r;
-	const offset = c * (1 - Math.max(0, Math.min(100, score)) / 100);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: large ? "relative h-40 w-40 shrink-0" : dense ? "relative h-14 w-14 shrink-0" : "relative h-24 w-24 shrink-0",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-			viewBox: "0 0 140 140",
-			className: "h-full w-full -rotate-90",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "70",
-				cy: "70",
-				r,
-				fill: "none",
-				stroke: "var(--color-paper-2)",
-				strokeWidth: "10"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "70",
-				cy: "70",
-				r,
-				fill: "none",
-				stroke: "var(--color-forest)",
-				strokeWidth: "10",
-				strokeLinecap: "round",
-				strokeDasharray: c,
-				strokeDashoffset: offset
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "absolute inset-0 flex flex-col items-center justify-center",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: `font-display tabular-nums text-navy ${large ? "text-5xl" : dense ? "text-lg" : "text-3xl"}`,
-				children: score
-			}), dense ? null : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "text-xs text-navy/55",
-				children: "de 100"
-			})]
-		})]
-	});
+function adaptCopy(post, target, business) {
+	const text = post.copy.replace(/[ \t]+\n/g, "\n").trim();
+	const flat = text.replace(/\s+/g, " ");
+	const short = flat.length > 220 ? `${flat.slice(0, 217).trim()}…` : flat;
+	const place = `${business.name}, ${business.city}`;
+	if (target === "Instagram") return {
+		format: "Pie de foto",
+		title: post.title,
+		copy: `${text}\n\n${business.name} · ${business.city}`
+	};
+	if (target === "Facebook") return {
+		format: "Publicación",
+		title: post.title,
+		copy: `${text}\n\nSi te encaja, escríbenos. Estamos en ${business.city}.`
+	};
+	if (target === "Google") return {
+		format: "Novedad en la ficha",
+		title: post.title,
+		copy: `${short}\n\n${place}.`
+	};
+	if (target === "TikTok") return {
+		format: "Guion de 15 s",
+		title: post.title,
+		copy: `Se ve: ${post.title}.\n\nSe dice: ${short}\n\nCierre: ${place}.`
+	};
+	if (target === "LinkedIn") return {
+		format: "Nota breve",
+		title: post.title,
+		copy: `${place}.\n\n${text}`
+	};
+	if (target === "WhatsApp") return {
+		format: "Mensaje",
+		title: post.title,
+		copy: `Hola, soy de ${business.name}. ${short}`
+	};
+	return {
+		format: "Descripción corta",
+		title: post.title,
+		copy: `${post.title}\n\n${text}\n\n${place}`
+	};
 }
-function CopyButton({ text, label = "Copiar" }) {
-	const [done, setDone] = (0, import_react.useState)(false);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-		type: "button",
-		className: "inline-flex min-h-11 items-center gap-2 rounded-full bg-paper-2 px-4 text-sm font-medium text-navy",
-		onClick: async () => {
-			try {
-				await navigator.clipboard.writeText(text);
-				setDone(true);
-				window.setTimeout(() => setDone(false), 1600);
-			} catch {
-				setDone(false);
-			}
-		},
-		children: [done ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-4 w-4" }), done ? "Copiado" : label]
-	});
+function dossierKey(name, city) {
+	return `${name.trim().toLowerCase()}|${city.trim().toLowerCase()}`;
 }
-function openWhatsApp(text) {
-	window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+function sourceLabel(source) {
+	if (!/^https?:\/\//i.test(source.title)) return source.title;
+	try {
+		return new URL(source.url).hostname.replace(/^www\./, "");
+	} catch {
+		return source.title;
+	}
+}
+function applySignals(profile, signals) {
+	const next = { ...profile };
+	if (signals.sector) next.sector = signals.sector;
+	if (signals.rating !== null) next.rating = Math.round(signals.rating * 10) / 10;
+	if (signals.reviews !== null) next.reviews = signals.reviews;
+	if (signals.replyRate !== null) next.replyRate = signals.replyRate;
+	if (signals.photos !== null) next.photos = signals.photos;
+	if (signals.hoursComplete !== null) next.hoursComplete = signals.hoursComplete;
+	if (signals.servicesListed !== null) next.servicesListed = signals.servicesListed;
+	if (signals.hasWebsite !== null) next.hasWebsite = signals.hasWebsite;
+	if (signals.https !== null) next.https = signals.https;
+	if (signals.hasWhatsapp !== null) next.hasWhatsapp = signals.hasWhatsapp;
+	if (signals.hasBooking !== null) next.hasBooking = signals.hasBooking;
+	if (signals.socialActive !== null) next.socialActive = signals.socialActive;
+	if (signals.daysSincePost !== null) next.daysSincePost = signals.daysSincePost;
+	if (signals.competitorsStrong !== null) next.competitorsStrong = signals.competitorsStrong;
+	return next;
 }
 var AREAS = [
 	{
@@ -439,7 +434,7 @@ function scoreRep(p) {
 	return clamp(rating * .42 + vol * .28 + p.replyRate * .3);
 }
 function scoreWeb(p) {
-	if (!p.hasWebsite) return 34;
+	if (!p.hasWebsite) return 35;
 	const speed = p.mobileSeconds <= 2.2 ? 100 : p.mobileSeconds <= 3 ? 84 : p.mobileSeconds <= 4 ? 68 : p.mobileSeconds <= 5.5 ? 46 : p.mobileSeconds <= 8 ? 28 : 14;
 	const secure = p.https ? 100 : 28;
 	const cta = p.hasWhatsapp ? 100 : 36;
@@ -507,8 +502,8 @@ function findingWeb(p, score) {
 	if (!p.hasWebsite) return {
 		area: "web",
 		score,
-		headline: "No hay web, y no siempre hace falta una grande.",
-		detail: `Para un negocio en ${p.city} suele bastar una página corta: qué hacéis, dónde estáis, un precio orientativo y un botón de WhatsApp. Sin eso, la ficha carga con todo el peso.`
+		headline: "No hay web.",
+		detail: `No siempre hace falta una grande. En ${p.city} suele bastar una página corta: qué hacéis, dónde estáis, un precio orientativo y un botón de WhatsApp. Si la hay, tiene que pedir el contacto en la primera pantalla. Sin página, la ficha carga con todo el peso.`
 	};
 	const slow = p.mobileSeconds > 4;
 	return {
@@ -786,6 +781,9 @@ function replyFor(stars, author, p) {
 	if (stars <= 3) return `Gracias por decirlo${name}. En ${p.name} queremos entender qué falló. Si te parece, seguimos la conversación por mensaje y lo vemos con calma. Sentimos que la experiencia no estuviera a la altura.`;
 	return `Gracias${name}. Nos alegra que te sintieras bien en ${p.name}. Si vuelves por ${p.city}, aquí seguimos.`;
 }
+function replyDraft(stars, author, p) {
+	return replyFor(stars ?? 5, author, p);
+}
 function buildReviews(p) {
 	const v = VOICE[p.sector];
 	const items = [
@@ -861,6 +859,15 @@ function buildLeads(p) {
 	return rows.map((row, index) => ({
 		...row,
 		id: `lead-${index + 1}`,
+		contact: "",
+		reply: leadReply({
+			name: p.name,
+			city: p.city
+		}, {
+			name: row.name,
+			note: row.note,
+			channel: row.channel
+		}),
 		createdAt: ago(hours[index] ?? 8)
 	}));
 }
@@ -935,7 +942,63 @@ function buildPosts(p) {
 	].map((row, index) => ({
 		...row,
 		id: `post-${index + 1}`,
-		approved: false
+		approved: false,
+		media: []
+	}));
+}
+var WEEKDAY = {
+	lunes: 0,
+	martes: 1,
+	miércoles: 2,
+	miercoles: 2,
+	jueves: 3,
+	viernes: 4,
+	sábado: 5,
+	sabado: 5,
+	domingo: 6
+};
+function localIso(date) {
+	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+function seedCalendar(posts, today = /* @__PURE__ */ new Date()) {
+	const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+	monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+	return posts.map((post) => {
+		const week = Number(post.when.match(/Semana\s+(\d)/)?.[1] ?? 1);
+		const name = (post.when.split("·")[1] ?? "lunes").trim().toLowerCase();
+		const date = new Date(monday);
+		date.setDate(monday.getDate() + (week - 1) * 7 + (WEEKDAY[name] ?? 0));
+		return {
+			id: `cal-${post.id}`,
+			date: localIso(date),
+			title: post.title,
+			kind: "contenido",
+			note: post.when,
+			postId: post.id
+		};
+	});
+}
+function buildComments(posts, business) {
+	const [first, second] = posts;
+	const rows = [];
+	if (first) rows.push({
+		postId: first.id,
+		author: "Laura G.",
+		kind: "comentario",
+		text: "¿Tenéis hueco esta semana por la tarde?",
+		replied: false
+	});
+	if (second) rows.push({
+		postId: second.id,
+		author: "Miguel A.",
+		kind: "resena",
+		text: "Entré por lo que publicasteis y me atendieron con calma. Volveré.",
+		replied: false
+	});
+	return rows.map((row, index) => ({
+		...row,
+		id: `com-${index + 1}`,
+		reply: commentReply(row, business)
 	}));
 }
 function zoneBenchmark(p) {
@@ -948,6 +1011,54 @@ function zoneBenchmark(p) {
 function reviewRequest(p, link) {
 	const url = link.trim() || "(pega aquí el enlace de tu ficha de Google)";
 	return `Hola, soy de ${p.name}. Si el servicio te ha ido bien, una reseña de un minuto en Google ayuda a que nos encuentren en ${p.city}. No hace falta que sea larga, y por supuesto no hay nada a cambio. El enlace: ${url}. Gracias por la confianza.`;
+}
+function leadReply(business, lead) {
+	const person = lead.name.trim().split(/\s+/)[0];
+	const hello = person ? `Hola ${person}.` : "Hola.";
+	const about = lead.note.trim() ? ` He visto lo que nos has dicho: ${lead.note.trim()}.` : "";
+	if (lead.channel === "llamada") return `${hello} Te llamamos de ${business.name}, en ${business.city}.${about} Si ahora no puedes, dinos una hora.`;
+	return `${hello} Soy de ${business.name}, en ${business.city}.${about} Te respondo por aquí.`;
+}
+function channelTarget(lead, links) {
+	const contact = lead.contact.trim();
+	const digits = contact.replace(/\D/g, "");
+	const phone = digits ? digits.startsWith("34") || digits.length > 9 ? digits : `34${digits}` : "";
+	if (lead.channel === "whatsapp") return {
+		href: `${phone ? `https://wa.me/${phone}` : "https://wa.me/"}?text=${encodeURIComponent(lead.reply)}`,
+		label: "Abrir WhatsApp"
+	};
+	if (lead.channel === "instagram") {
+		if (/^https?:\/\//i.test(contact)) return {
+			href: contact,
+			label: "Abrir Instagram"
+		};
+		const handle = contact.replace(/^@/, "").replace(/\s/g, "");
+		if (handle) return {
+			href: `https://instagram.com/${encodeURIComponent(handle)}`,
+			label: "Abrir Instagram"
+		};
+		if (links.instagram) return {
+			href: links.instagram,
+			label: "Abrir Instagram"
+		};
+		return {
+			href: "https://www.instagram.com/direct/inbox/",
+			label: "Abrir Instagram"
+		};
+	}
+	if (lead.channel === "llamada") {
+		if (!phone) return null;
+		return {
+			href: `tel:+${phone}`,
+			label: "Llamar"
+		};
+	}
+	const url = /^https?:\/\//i.test(contact) ? contact : links.website;
+	if (!url) return null;
+	return {
+		href: url,
+		label: lead.channel === "reserva" ? "Abrir la reserva" : "Abrir el formulario"
+	};
 }
 function hoursSince(iso) {
 	const t = new Date(iso).getTime();
@@ -1056,226 +1167,5 @@ function narrativeKey(profile, total) {
 		String(profile.replyRate)
 	].join("|");
 }
-var KEY = "confia360-visibility-v1";
-var empty = {
-	profile: null,
-	tasks: [],
-	leads: [],
-	reviews: [],
-	posts: [],
-	extraReviews: 0,
-	checkins: [],
-	interests: [],
-	reviewLink: "",
-	narrative: null
-};
-function snapshot(state) {
-	return {
-		profile: state.profile,
-		tasks: state.tasks,
-		leads: state.leads,
-		reviews: state.reviews,
-		posts: state.posts,
-		extraReviews: state.extraReviews,
-		checkins: state.checkins,
-		interests: state.interests,
-		reviewLink: state.reviewLink,
-		narrative: state.narrative
-	};
-}
-function save(state) {
-	if (typeof localStorage === "undefined") return;
-	localStorage.setItem(KEY, JSON.stringify(snapshot(state)));
-}
-var useVis = create((set, get) => ({
-	...empty,
-	hydrate: (data) => set({
-		...empty,
-		...data
-	}),
-	applyProfile: (profile) => {
-		const prev = get();
-		const same = prev.profile ? sameBusiness(prev.profile, profile) : false;
-		const fresh = buildTasks(profile);
-		const done = new Set((same ? prev.tasks : []).filter((t) => t.done).map((t) => t.id));
-		const next = {
-			profile,
-			tasks: fresh.map((task) => ({
-				...task,
-				done: done.has(task.id)
-			})),
-			leads: same && prev.leads.length ? prev.leads : buildLeads(profile),
-			reviews: same && prev.reviews.length ? prev.reviews : buildReviews(profile),
-			posts: same && prev.posts.length ? prev.posts : buildPosts(profile),
-			extraReviews: same ? prev.extraReviews : 0,
-			checkins: same ? prev.checkins : [],
-			interests: same ? prev.interests : [],
-			reviewLink: same ? prev.reviewLink : "",
-			narrative: same ? prev.narrative : null
-		};
-		set(next);
-		save(next);
-	},
-	toggleTask: (id) => {
-		const next = {
-			...snapshot(get()),
-			tasks: get().tasks.map((t) => t.id === id ? {
-				...t,
-				done: !t.done
-			} : t)
-		};
-		set(next);
-		save(next);
-	},
-	setLeadStatus: (id, status) => {
-		const next = {
-			...snapshot(get()),
-			leads: get().leads.map((l) => l.id === id ? {
-				...l,
-				status
-			} : l)
-		};
-		set(next);
-		save(next);
-	},
-	addLead: (input) => {
-		const lead = {
-			id: `lead-${Date.now()}`,
-			name: input.name.trim(),
-			channel: input.channel,
-			note: input.note.trim(),
-			status: "nuevo",
-			createdAt: (/* @__PURE__ */ new Date()).toISOString()
-		};
-		if (!lead.name) return;
-		const next = {
-			...snapshot(get()),
-			leads: [lead, ...get().leads]
-		};
-		set(next);
-		save(next);
-	},
-	removeLead: (id) => {
-		const next = {
-			...snapshot(get()),
-			leads: get().leads.filter((l) => l.id !== id)
-		};
-		set(next);
-		save(next);
-	},
-	setReply: (id, text) => {
-		const next = {
-			...snapshot(get()),
-			reviews: get().reviews.map((r) => r.id === id ? {
-				...r,
-				suggestedReply: text
-			} : r)
-		};
-		set(next);
-		save(next);
-	},
-	markReplied: (id) => {
-		const next = {
-			...snapshot(get()),
-			reviews: get().reviews.map((r) => r.id === id ? {
-				...r,
-				replied: !r.replied
-			} : r)
-		};
-		set(next);
-		save(next);
-	},
-	togglePost: (id) => {
-		const next = {
-			...snapshot(get()),
-			posts: get().posts.map((p) => p.id === id ? {
-				...p,
-				approved: !p.approved
-			} : p)
-		};
-		set(next);
-		save(next);
-	},
-	setReviewLink: (link) => {
-		const next = {
-			...snapshot(get()),
-			reviewLink: link
-		};
-		set(next);
-		save(next);
-	},
-	addCheckin: (note) => {
-		const clean = note.trim();
-		if (!clean) return;
-		const next = {
-			...snapshot(get()),
-			checkins: [{
-				id: `c-${Date.now()}`,
-				at: (/* @__PURE__ */ new Date()).toISOString(),
-				note: clean
-			}, ...get().checkins].slice(0, 12)
-		};
-		set(next);
-		save(next);
-	},
-	addReviewLogged: () => {
-		const next = {
-			...snapshot(get()),
-			extraReviews: get().extraReviews + 1
-		};
-		set(next);
-		save(next);
-	},
-	toggleInterest: (id) => {
-		const has = get().interests.includes(id);
-		const next = {
-			...snapshot(get()),
-			interests: has ? get().interests.filter((x) => x !== id) : [...get().interests, id]
-		};
-		set(next);
-		save(next);
-	},
-	setNarrative: (narrative) => {
-		const next = {
-			...snapshot(get()),
-			narrative
-		};
-		set(next);
-		save(next);
-	},
-	reset: () => {
-		set(empty);
-		save(empty);
-	}
-}));
-var hydrated = false;
-function readStored() {
-	if (typeof localStorage === "undefined") return null;
-	const raw = localStorage.getItem(KEY);
-	if (!raw) return null;
-	try {
-		const data = JSON.parse(raw);
-		if (!data || typeof data !== "object") return null;
-		return {
-			...empty,
-			...data
-		};
-	} catch {
-		return null;
-	}
-}
-function useVisibilityReady() {
-	const hydrate = useVis((s) => s.hydrate);
-	const [ready, setReady] = (0, import_react.useState)(hydrated);
-	(0, import_react.useEffect)(() => {
-		if (!hydrated) {
-			const stored = readStored();
-			if (stored) hydrate(stored);
-			hydrated = true;
-		}
-		setReady(true);
-	}, [hydrate]);
-	return ready;
-}
 //#endregion
-export { sizeLine as C, zoneBenchmark as E, sectorLabel as S, useVisibilityReady as T, isStale as _, LEAD_CHANNELS as a, openWhatsApp as b, PLANS as c, ScoreRing as d, Wordmark as f, hoursSince as g, effectiveProfile as h, EXAMPLE as i, SECTORS as l, diagnose as m, BLANK as n, LEAD_STATUS as o, areaById as p, CopyButton as r, NEXT_MODULES as s, AREAS as t, SIZES as u, leadStats as v, useVis as w, reviewRequest as x, narrativeKey as y };
+export { replyDraft as A, effectiveProfile as C, leadStats as D, leadReply as E, sizeLine as F, sourceLabel as I, zoneBenchmark as L, sameBusiness as M, sectorLabel as N, narrativeKey as O, seedCalendar as P, dossierKey as S, isStale as T, buildPosts as _, LEAD_STATUS as a, channelTarget as b, NEXT_MODULES as c, SIZES as d, adaptCopy as f, buildLeads as g, buildComments as h, LEAD_CHANNELS as i, reviewRequest as j, networkId as k, PLANS as l, areaById as m, BLANK as n, NETWORKS as o, applySignals as p, EXAMPLE as r, NETWORK_COLOR as s, AREAS as t, SECTORS as u, buildReviews as v, hoursSince as w, diagnose as x, buildTasks as y };

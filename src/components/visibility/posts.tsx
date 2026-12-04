@@ -127,7 +127,7 @@ export function PostCard({ post }: { post: PostIdea }) {
   }
 
   return (
-    <li className="rounded-3xl p-5 shadow-card">
+    <article className="rounded-3xl p-5 shadow-card">
       <p className="text-xs tracking-widest text-navy/45 uppercase">
         {post.when} · {post.channel} · {post.format}
       </p>
@@ -198,6 +198,6 @@ export function PostCard({ post }: { post: PostIdea }) {
           {post.approved ? "Aprobado para publicar" : "Aprobar"}
         </button>
       </div>
-    </li>
+    </article>
   );
 }

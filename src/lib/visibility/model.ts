@@ -95,6 +95,38 @@ export type ReviewItem = {
 
 export type PostMedia = { id: string; kind: "image" | "video"; name: string };
 
+export type PostComment = {
+  id: string;
+  postId: string;
+  author: string;
+  kind: "comentario" | "resena";
+  text: string;
+  reply: string;
+  replied: boolean;
+};
+
+export function commentReply(
+  comment: { author: string; kind: PostComment["kind"]; text: string },
+  business: { name: string; city: string },
+) {
+  const person = comment.author.split(" ")[0];
+  if (comment.kind === "resena") {
+    return `Gracias, ${person}. Nos alegra leerlo. En ${business.name} seguimos en ${business.city}, y si vuelves aquí estamos.`;
+  }
+  return `Hola ${person}. Gracias por escribir bajo la publicación. Soy de ${business.name}, en ${business.city}. ${comment.text.trim()} Te respondemos por aquí.`;
+}
+
+export type CalendarKind = "contenido" | "resena" | "seguimiento";
+
+export type CalendarEvent = {
+  id: string;
+  date: string;
+  title: string;
+  kind: CalendarKind;
+  note: string;
+  postId: string | null;
+};
+
 export type PostIdea = {
   id: string;
   when: string;
@@ -106,6 +138,50 @@ export type PostIdea = {
   approved: boolean;
   media: PostMedia[];
 };
+
+export const NETWORKS = ["Instagram", "Facebook", "Google", "TikTok", "LinkedIn", "WhatsApp", "YouTube"] as const;
+
+export type NetworkId = (typeof NETWORKS)[number];
+
+export const NETWORK_COLOR: Record<NetworkId, string> = {
+  Instagram: "#C13584",
+  Facebook: "#1877F2",
+  Google: "#E37400",
+  TikTok: "#111111",
+  LinkedIn: "#0A66C2",
+  WhatsApp: "#128C7E",
+  YouTube: "#CC0000",
+};
+
+export function networkId(channel: string): NetworkId | null {
+  const value = channel.trim().toLowerCase();
+  if (value.includes("insta")) return "Instagram";
+  if (value.includes("face") || value.includes("meta")) return "Facebook";
+  if (value.includes("tik")) return "TikTok";
+  if (value.includes("link")) return "LinkedIn";
+  if (value.includes("you")) return "YouTube";
+  if (value.includes("whats")) return "WhatsApp";
+  if (value.includes("google")) return "Google";
+  return null;
+}
+
+export function adaptCopy(
+  post: { title: string; copy: string },
+  target: NetworkId,
+  business: { name: string; city: string },
+) {
+  const text = post.copy.replace(/[ \t]+\n/g, "\n").trim();
+  const flat = text.replace(/\s+/g, " ");
+  const short = flat.length > 220 ? `${flat.slice(0, 217).trim()}…` : flat;
+  const place = `${business.name}, ${business.city}`;
+  if (target === "Instagram") return { format: "Pie de foto", title: post.title, copy: `${text}\n\n${business.name} · ${business.city}` };
+  if (target === "Facebook") return { format: "Publicación", title: post.title, copy: `${text}\n\nSi te encaja, escríbenos. Estamos en ${business.city}.` };
+  if (target === "Google") return { format: "Novedad en la ficha", title: post.title, copy: `${short}\n\n${place}.` };
+  if (target === "TikTok") return { format: "Guion de 15 s", title: post.title, copy: `Se ve: ${post.title}.\n\nSe dice: ${short}\n\nCierre: ${place}.` };
+  if (target === "LinkedIn") return { format: "Nota breve", title: post.title, copy: `${place}.\n\n${text}` };
+  if (target === "WhatsApp") return { format: "Mensaje", title: post.title, copy: `Hola, soy de ${business.name}. ${short}` };
+  return { format: "Descripción corta", title: post.title, copy: `${post.title}\n\n${text}\n\n${place}` };
+}
 
 export type WebSource = { title: string; url: string; note: string };
 
@@ -991,6 +1067,72 @@ export function buildPosts(p: Profile): PostIdea[] {
     },
   ];
   return rows.map((row, index) => ({ ...row, id: `post-${index + 1}`, approved: false, media: [] }));
+}
+
+const WEEKDAY: Record<string, number> = {
+  lunes: 0,
+  martes: 1,
+  miércoles: 2,
+  miercoles: 2,
+  jueves: 3,
+  viernes: 4,
+  sábado: 5,
+  sabado: 5,
+  domingo: 6,
+};
+
+function localIso(date: Date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function seedCalendar(posts: PostIdea[], today = new Date()): CalendarEvent[] {
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  return posts.map((post) => {
+    const week = Number(post.when.match(/Semana\s+(\d)/)?.[1] ?? 1);
+    const name = (post.when.split("·")[1] ?? "lunes").trim().toLowerCase();
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + (week - 1) * 7 + (WEEKDAY[name] ?? 0));
+    return {
+      id: `cal-${post.id}`,
+      date: localIso(date),
+      title: post.title,
+      kind: "contenido" as const,
+      note: post.when,
+      postId: post.id,
+    };
+  });
+}
+
+export function buildComments(posts: PostIdea[], business: { name: string; city: string }): PostComment[] {
+  const [first, second] = posts;
+  const rows: Omit<PostComment, "id" | "reply">[] = [];
+  if (first) {
+    rows.push({
+      postId: first.id,
+      author: "Laura G.",
+      kind: "comentario",
+      text: "¿Tenéis hueco esta semana por la tarde?",
+      replied: false,
+    });
+  }
+  if (second) {
+    rows.push({
+      postId: second.id,
+      author: "Miguel A.",
+      kind: "resena",
+      text: "Entré por lo que publicasteis y me atendieron con calma. Volveré.",
+      replied: false,
+    });
+  }
+  return rows.map((row, index) => ({
+    ...row,
+    id: `com-${index + 1}`,
+    reply: commentReply(row, business),
+  }));
 }
 
 export function zoneBenchmark(p: Profile) {

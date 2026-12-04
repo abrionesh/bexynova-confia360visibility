@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays, ChartColumn, Compass, FileText, Inbox, ListChecks, Menu, Star, Tags } from "lucide-react";
+import { CalendarDays, ChartColumn, Compass, FileText, Inbox, ListChecks, Menu, Tags } from "lucide-react";
 import { ScoreRing } from "@/components/visibility/bits";
 import { ResearchButton } from "@/components/visibility/research";
 import {
-  Bandeja,
   Contenido,
   Hoy,
   Informe,
   Plan,
   Precios,
-  Reputacion,
+  Responder,
   ResetBlock,
   Resultados,
   type SectionId,
@@ -21,12 +20,11 @@ import { useVis } from "@/lib/visibility/store";
 const PRIMARY: { id: SectionId; label: string; icon: typeof Compass }[] = [
   { id: "hoy", label: "Hoy", icon: Compass },
   { id: "plan", label: "Plan", icon: ListChecks },
-  { id: "reputacion", label: "Reseñas", icon: Star },
-  { id: "bandeja", label: "Bandeja", icon: Inbox },
+  { id: "contenido", label: "Contenido", icon: CalendarDays },
+  { id: "responder", label: "Responder", icon: Inbox },
 ];
 
 const MORE: { id: SectionId; label: string; icon: typeof Compass }[] = [
-  { id: "contenido", label: "Contenido", icon: CalendarDays },
   { id: "resultados", label: "Resultados", icon: ChartColumn },
   { id: "informe", label: "Informe", icon: FileText },
   { id: "precios", label: "Seguir", icon: Tags },
@@ -48,7 +46,7 @@ export function Shell() {
 
   function openLead(id: string) {
     setFocusLead(id);
-    setSection("bandeja");
+    setSection("responder");
     setMore(false);
   }
 
@@ -101,8 +99,7 @@ export function Shell() {
             </div>
             {section === "hoy" ? <Hoy onOpenLead={openLead} /> : null}
             {section === "plan" ? <Plan /> : null}
-            {section === "reputacion" ? <Reputacion /> : null}
-            {section === "bandeja" ? <Bandeja focusId={focusLead} /> : null}
+            {section === "responder" ? <Responder focusId={focusLead} /> : null}
             {section === "contenido" ? <Contenido /> : null}
             {section === "resultados" ? <Resultados /> : null}
             {section === "informe" ? <Informe onGo={go} /> : null}

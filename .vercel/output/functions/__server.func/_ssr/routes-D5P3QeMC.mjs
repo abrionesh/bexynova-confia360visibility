@@ -1,7 +1,8 @@
-import { S as require_jsx_runtime, b as useNavigate, y as Link } from "../_libs/@tanstack/react-router+[...].mjs";
-import { f as Check, h as ArrowRight } from "../_libs/lucide-react.mjs";
-import { S as sectorLabel, T as useVisibilityReady, c as PLANS, d as ScoreRing, f as Wordmark, i as EXAMPLE, m as diagnose, t as AREAS, w as useVis } from "./store-K1CvXpBd.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-C5E277hS.js
+import { N as sectorLabel, l as PLANS, r as EXAMPLE, t as AREAS, x as diagnose } from "./model-0x2P62br.mjs";
+import { J as require_jsx_runtime, b as useNavigate, y as Link } from "../_libs/@tanstack/react-router+[...].mjs";
+import { g as ArrowRight, p as Check } from "../_libs/lucide-react.mjs";
+import { a as useVis, n as ScoreRing, o as useVisibilityReady, r as Wordmark } from "./store-B8IpEYCh.mjs";
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-D5P3QeMC.js
 var import_jsx_runtime = require_jsx_runtime();
 function Home() {
 	const ready = useVisibilityReady();
@@ -15,15 +16,22 @@ function Home() {
 			className: "bg-navy text-paper",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wordmark, { light: true }), ready && profile ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-					to: "/espacio",
-					className: "min-h-11 rounded-full bg-lime px-4 py-2 text-sm font-medium text-navy",
-					children: "Tu panel"
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-					to: "/diagnostico",
-					search: {},
-					className: "min-h-11 text-sm text-paper/80",
-					children: "Diagnóstico"
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wordmark, { light: true }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+						to: "/admin",
+						className: "min-h-11 text-sm text-paper/80",
+						children: "Admin"
+					}), ready && profile ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+						to: "/espacio",
+						className: "min-h-11 rounded-full bg-lime px-4 py-2 text-sm font-medium text-navy",
+						children: "Tu panel"
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+						to: "/diagnostico",
+						search: {},
+						className: "min-h-11 text-sm text-paper/80",
+						children: "Diagnóstico"
+					})]
 				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "mx-auto grid max-w-5xl items-end gap-10 px-5 pb-14 pt-6 md:grid-cols-[1.15fr_0.85fr] md:pb-20",
@@ -38,7 +46,7 @@ function Home() {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-5 max-w-lg text-lg text-paper/75",
-						children: "Confía360 Visibility ordena la ficha, las reseñas, la web y los contactos de un comercio de barrio. Tres acciones. Nada de listas infinitas ni de rastreos opacos."
+						children: "Confía360 Visibility busca el local por su nombre, reúne lo que haya en internet y lo deja en tres acciones. Tú confirmas. Nada se publica solo."
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "mt-8 flex flex-col gap-3 sm:flex-row",
@@ -111,11 +119,11 @@ function Home() {
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						className: "font-display text-3xl md:text-4xl",
-						children: "Qué mira, y qué no inventa"
+						children: "Qué busca, y qué no inventa"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-3 max-w-2xl text-navy/70",
-						children: "Tú confirmas los números. La app los ordena y te dice qué hacer hoy, cómo hacerlo y qué cabe esperar. Si un dato no cuadra, se corrige. No hay un escáner mágico por detrás."
+						children: "A partir del nombre del local recorre lo público: ficha, reseñas, web, redes y los directorios del admin. Si un dato no aparece, no lo rellena. Cada fuente lleva su enlace. Tú confirmas antes de que cuente."
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 						className: "mt-8 divide-y divide-paper-2 border-y border-paper-2",

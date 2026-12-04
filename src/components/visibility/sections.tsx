@@ -5,7 +5,7 @@ import { Check, Plus, Trash2 } from "lucide-react";
 import { CopyButton, ScoreRing, openWhatsApp } from "@/components/visibility/bits";
 import { ResearchButton } from "@/components/visibility/research";
 import { Presence } from "@/components/visibility/presence";
-import { PostCard } from "@/components/visibility/posts";
+import { Publicaciones } from "@/components/visibility/publish";
 import { refineReport } from "@/lib/visibility/refine.functions";
 import {
   AREAS,
@@ -325,7 +325,7 @@ function ListingAssist({
   );
 }
 
-export function Reputacion() {
+export function Reputacion({ embedded = false }: { embedded?: boolean }) {
   const profile = useVis((s) => s.profile)!;
   const reviews = useVis((s) => s.reviews);
   const reviewLink = useVis((s) => s.reviewLink);
@@ -344,8 +344,8 @@ export function Reputacion() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-4xl">Circuito de reputación</h2>
-        <p className="mt-2 max-w-2xl text-navy/70">
+        {embedded ? null : <h2 className="font-display text-4xl">Circuito de reputación</h2>}
+        <p className={`max-w-2xl text-navy/70 ${embedded ? "" : "mt-2"}`}>
           No se compran reseñas ni se regala nada a cambio. Se pide en el momento justo, se responde y se aprende de la que duele.
         </p>
       </div>
@@ -471,7 +471,7 @@ export function Reputacion() {
   );
 }
 
-export function Bandeja({ focusId }: { focusId?: string | null }) {
+export function Bandeja({ focusId, embedded = false }: { focusId?: string | null; embedded?: boolean }) {
   const profile = useVis((s) => s.profile)!;
   const leads = useVis((s) => s.leads);
   const dossier = useVis((s) => s.dossier);
@@ -500,9 +500,9 @@ export function Bandeja({ focusId }: { focusId?: string | null }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-4xl">Bandeja</h2>
-        <p className="mt-2 max-w-2xl text-navy/70">
-          Los cuatro primeros son de práctica. La respuesta se puede cambiar y abrir en el canal por el que llegó el contacto.
+        {embedded ? null : <h2 className="font-display text-4xl">Bandeja</h2>}
+        <p className={`max-w-2xl text-navy/70 ${embedded ? "" : "mt-2"}`}>
+          Quien escribe para pedir hora, precio o sitio. La respuesta se puede cambiar y abrir en el canal por el que llegó.
         </p>
       </div>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -630,25 +630,32 @@ export function Bandeja({ focusId }: { focusId?: string | null }) {
   );
 }
 
-export function Contenido() {
-  const profile = useVis((s) => s.profile)!;
-  const posts = useVis((s) => s.posts);
-  const approved = posts.filter((p) => p.approved).length;
+export function Responder({ focusId }: { focusId?: string | null }) {
+  const [tab, setTab] = useState<"contactos" | "resenas">(focusId ? "contactos" : "contactos");
 
   return (
-    <div>
-      <h2 className="font-display text-4xl">Contenido del mes</h2>
-      <p className="mt-2 max-w-2xl text-navy/70">
-        Borradores para {profile.name} en {profile.city}. Puedes subir una imagen o un vídeo, o generarlos desde el texto o desde una imagen. Nada se publica solo.
-        Llevas {approved} de {posts.length} aprobados.
-      </p>
-      <ul className="mt-6 space-y-4">
-        {posts.map((post) => (
-          <PostCard key={post.id} post={post} />
-        ))}
-      </ul>
+    <div className="space-y-6">
+      <div>
+        <h2 className="font-display text-4xl">Qué hay que contestar</h2>
+        <p className="mt-2 max-w-2xl text-navy/70">
+          Un contacto pide hora, precio o sitio: es privado. Una reseña es pública: la lee quien todavía no te conoce. El comentario escrito bajo una publicación se contesta en Contenido, dentro de esa ficha.
+        </p>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setTab("contactos")} className={`min-h-11 rounded-full px-4 text-sm ${tab === "contactos" ? "bg-navy text-paper" : "bg-paper-2"}`}>
+          Contactos
+        </button>
+        <button type="button" onClick={() => setTab("resenas")} className={`min-h-11 rounded-full px-4 text-sm ${tab === "resenas" ? "bg-navy text-paper" : "bg-paper-2"}`}>
+          Reseñas
+        </button>
+      </div>
+      {tab === "contactos" ? <Bandeja focusId={focusId} embedded /> : <Reputacion embedded />}
     </div>
   );
+}
+
+export function Contenido() {
+  return <Publicaciones />;
 }
 
 export function Resultados() {
@@ -933,7 +940,7 @@ export function Precios() {
   );
 }
 
-export type SectionId = "hoy" | "plan" | "reputacion" | "bandeja" | "contenido" | "resultados" | "informe" | "precios";
+export type SectionId = "hoy" | "plan" | "responder" | "contenido" | "resultados" | "informe" | "precios";
 
 export function ResetBlock() {
   const reset = useVis((s) => s.reset);
